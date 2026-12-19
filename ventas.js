@@ -74,21 +74,26 @@
       .join('');
   }
 
-  /* ---------- Cart Operations ---------- */
-  function addProductToCart(product) {
-    if (!product) {
-      showToast('Prenda no encontrada', 'error');
-      return;
+  /* ---------- Cart Operations (Per-Size Stock) ---------- */
+  function getProductSizesMap(p) {
+    if (p.sizes && typeof p.sizes === 'object' && Object.keys(p.sizes).length > 0) {
+      return p.sizes;
     }
-    if (product.stock <= 0) {
-      showToast(`"${product.name}" está agotado`, 'error');
+    return { [p.size || 'U']: parseInt(p.stock, 10) || 0 };
+  }
+
+  function addProductSizeToCart(product, chosenSize) {
+    const sizesMap = getProductSizesMap(product);
+    const available = sizesMap[chosenSize] ?? 0;
+    if (available <= 0) {
+      showToast(`Talla ${chosenSize} agotada`, 'error');
       return;
     }
 
-    const existing = cart.find((item) => item.productId === product.id);
+    const existing = cart.find((item) => item.productId === product.id && item.size === chosenSize);
     if (existing) {
-      if (existing.qty + 1 > product.stock) {
-        showToast(`Stock máximo alcanzado (${product.stock} uds)`, 'error');
+      if (existing.qty + 1 > available) {
+        showToast(`Stock máximo para talla ${chosenSize} (${available} uds)`, 'error');
         return;
       }
       existing.qty += 1;
@@ -97,7 +102,7 @@
         productId: product.id,
         barcode: product.barcode,
         name: product.name,
-        size: product.size,
+        size: chosenSize,
         color: product.color,
         price: Number(product.price) || 0,
         image: product.image,
@@ -106,21 +111,55 @@
     }
 
     renderCart();
-    showToast(`+1 ${product.name}`);
+    showToast(`+1 ${product.name} (${chosenSize})`);
   }
 
-  function updateCartQty(productId, delta) {
-    const idx = cart.findIndex((i) => i.productId === productId);
+  function addProductToCart(product) {
+    if (!product) {
+      showToast('Prenda no encontrada', 'error');
+      return;
+    }
+    const sizesMap = getProductSizesMap(product);
+    const availableEntries = Object.entries(sizesMap).filter(([, qty]) => qty > 0);
+
+    if (availableEntries.length === 0) {
+      showToast(`"${product.name}" está agotado`, 'error');
+      return;
+    }
+
+    if (availableEntries.length === 1) {
+      addProductSizeToCart(product, availableEntries[0][0]);
+      return;
+    }
+
+    // Multiple sizes available -> open quick size picker modal
+    document.getElementById('sizePickerProductName').textContent = product.name;
+    document.getElementById('sizePickerProductPrice').textContent = `${formatCurrency(product.price)} · ${product.color}`;
+    const optionsEl = document.getElementById('sizePickerOptions');
+    optionsEl.innerHTML = availableEntries
+      .map(
+        ([sz, qty]) =>
+          `<button type="button" class="btn btn-sand" data-pick-prod="${escapeHtml(product.id)}" data-pick-size="${escapeHtml(sz)}">
+            <strong>${escapeHtml(sz)}</strong> <span style="opacity:0.7;">(${qty} uds)</span>
+          </button>`
+      )
+      .join('');
+    document.getElementById('posSizePickerModal').classList.add('open');
+  }
+
+  function updateCartQty(productId, size, delta) {
+    const idx = cart.findIndex((i) => i.productId === productId && i.size === size);
     if (idx === -1) return;
 
     const prod = Store.findProductById(productId);
-    const maxStock = prod ? prod.stock : 0;
+    const sizesMap = prod ? getProductSizesMap(prod) : {};
+    const maxStock = sizesMap[size] ?? 0;
     const nextQty = cart[idx].qty + delta;
 
     if (nextQty <= 0) {
       cart.splice(idx, 1);
     } else if (nextQty > maxStock) {
-      showToast(`Solo hay ${maxStock} unidades disponibles`, 'error');
+      showToast(`Solo hay ${maxStock} uds en talla ${size}`, 'error');
       return;
     } else {
       cart[idx].qty = nextQty;
@@ -128,8 +167,8 @@
     renderCart();
   }
 
-  function removeCartItem(productId) {
-    cart = cart.filter((i) => i.productId !== productId);
+  function removeCartItem(productId, size) {
+    cart = cart.filter((i) => !(i.productId === productId && i.size === size));
     renderCart();
   }
 
@@ -165,11 +204,11 @@
           </div>
           <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
             <div class="qty-pill">
-              <button type="button" data-qty-minus="${escapeHtml(item.productId)}" aria-label="Disminuir">&minus;</button>
+              <button type="button" data-qty-minus="${escapeHtml(item.productId)}" data-qty-size="${escapeHtml(item.size)}" aria-label="Disminuir">&minus;</button>
               <span>${item.qty}</span>
-              <button type="button" data-qty-plus="${escapeHtml(item.productId)}" aria-label="Aumentar">+</button>
+              <button type="button" data-qty-plus="${escapeHtml(item.productId)}" data-qty-size="${escapeHtml(item.size)}" aria-label="Aumentar">+</button>
             </div>
-            <button type="button" data-remove-item="${escapeHtml(item.productId)}" style="font-size:0.74rem; color:var(--accent-danger); font-weight:700;">
+            <button type="button" data-remove-item="${escapeHtml(item.productId)}" data-remove-size="${escapeHtml(item.size)}" style="font-size:0.74rem; color:var(--accent-danger); font-weight:700;">
               Quitar
             </button>
           </div>
@@ -250,14 +289,25 @@
         addProductToCart(prod);
       }
 
+      const pickBtn = e.target.closest('[data-pick-prod]');
+      if (pickBtn) {
+        const prod = Store.findProductById(pickBtn.dataset.pickProd);
+        document.getElementById('posSizePickerModal').classList.remove('open');
+        if (prod) addProductSizeToCart(prod, pickBtn.dataset.pickSize);
+      }
+
       const minusBtn = e.target.closest('[data-qty-minus]');
-      if (minusBtn) updateCartQty(minusBtn.dataset.qtyMinus, -1);
+      if (minusBtn) updateCartQty(minusBtn.dataset.qtyMinus, minusBtn.dataset.qtySize, -1);
 
       const plusBtn = e.target.closest('[data-qty-plus]');
-      if (plusBtn) updateCartQty(plusBtn.dataset.qtyPlus, 1);
+      if (plusBtn) updateCartQty(plusBtn.dataset.qtyPlus, plusBtn.dataset.qtySize, 1);
 
       const removeBtn = e.target.closest('[data-remove-item]');
-      if (removeBtn) removeCartItem(removeBtn.dataset.removeItem);
+      if (removeBtn) removeCartItem(removeBtn.dataset.removeItem, removeBtn.dataset.removeSize);
+    });
+
+    document.getElementById('btnCloseSizePicker').addEventListener('click', () => {
+      document.getElementById('posSizePickerModal').classList.remove('open');
     });
 
     document.getElementById('btnCompleteSale').addEventListener('click', handleCompleteSale);

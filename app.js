@@ -163,13 +163,24 @@
   }
 
   /* ---------- 2. INVENTARIO ---------- */
+  function getProductSizesMap(p) {
+    if (p.sizes && typeof p.sizes === 'object' && Object.keys(p.sizes).length > 0) {
+      return p.sizes;
+    }
+    return { [p.size || 'U']: parseInt(p.stock, 10) || 0 };
+  }
+
   function populateInventoryFilterOptions(products) {
     const sizeSelect = document.getElementById('invFilterSize');
     const colorSelect = document.getElementById('invFilterColor');
     const currentSize = sizeSelect.value;
     const currentColor = colorSelect.value;
 
-    const sizes = [...new Set(products.map((p) => p.size).filter(Boolean))];
+    const sizesSet = new Set();
+    products.forEach((p) => {
+      Object.keys(getProductSizesMap(p)).forEach((sz) => sizesSet.add(sz));
+    });
+    const sizes = [...sizesSet];
     const colors = [...new Set(products.map((p) => p.color).filter(Boolean))];
 
     sizeSelect.innerHTML =
@@ -193,12 +204,13 @@
     const stockFilter = document.getElementById('invFilterStock').value;
 
     const filtered = products.filter((p) => {
+      const sizesMap = getProductSizesMap(p);
       const matchesQuery =
         !query ||
         p.name.toLowerCase().includes(query) ||
         p.barcode.toLowerCase().includes(query);
       const matchesGender = activeGenderFilter === 'Todos' || p.gender === activeGenderFilter;
-      const matchesSize = !sizeFilter || p.size === sizeFilter;
+      const matchesSize = !sizeFilter || Object.prototype.hasOwnProperty.call(sizesMap, sizeFilter);
       const matchesColor = !colorFilter || p.color === colorFilter;
       let matchesStock = true;
       if (stockFilter === 'available') matchesStock = p.stock > 0;
@@ -218,14 +230,22 @@
 
     grid.innerHTML = filtered
       .map((p) => {
+        const sizesMap = getProductSizesMap(p);
+        const sizeEntries = Object.entries(sizesMap);
         const stockClass = p.stock === 0 ? 'out' : p.stock <= 5 ? 'low' : '';
         const cardClass = p.stock === 0 ? 'out-of-stock' : p.stock <= 5 ? 'low-stock' : '';
-        const stockLabel = p.stock === 0 ? 'Agotado' : `Stock: ${p.stock}`;
+        const stockLabel = p.stock === 0 ? 'Agotado' : `Total: ${p.stock}`;
+        const sizesBadgesHtml = sizeEntries
+          .map(
+            ([sz, qty]) =>
+              `<span class="card-size-pill ${qty <= 0 ? 'empty' : ''}">${escapeHtml(sz)}: ${qty}</span>`
+          )
+          .join('');
         return `
           <article class="product-card ${cardClass}">
             <div class="product-card-top">
               <span class="gender-tag">${escapeHtml(p.gender)}</span>
-              <span class="size-tag">${escapeHtml(p.size)}</span>
+              <span class="size-tag">${sizeEntries.length} ${sizeEntries.length === 1 ? 'talla' : 'tallas'}</span>
             </div>
             <div class="product-thumb">
               <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy" />
@@ -233,6 +253,7 @@
             <div class="product-info">
               <div class="product-name">${escapeHtml(p.name)}</div>
               <div class="product-meta">${escapeHtml(p.color)}</div>
+              <div class="card-sizes-row">${sizesBadgesHtml}</div>
               <div class="product-barcode">${escapeHtml(p.barcode)}</div>
             </div>
             <div class="product-footer">
@@ -272,28 +293,92 @@
     const id = document.getElementById('restockProductSelect').value;
     const prod = Store.findProductById(id);
     const box = document.getElementById('restockCurrentInfo');
+    const sizeSelect = document.getElementById('restockSizeSelect');
     if (!prod) {
       box.style.display = 'none';
       return;
     }
+    const sizesMap = getProductSizesMap(prod);
+    const allSizes = [...new Set([...Object.keys(sizesMap), 'XS', 'S', 'M', 'L', 'XL', 'XXL'])];
+    sizeSelect.innerHTML = allSizes
+      .map((sz) => {
+        const cur = sizesMap[sz] ?? 0;
+        return `<option value="${escapeHtml(sz)}">${escapeHtml(sz)} (actual: ${cur})</option>`;
+      })
+      .join('');
+
     box.style.display = 'block';
+    const breakdown = Object.entries(sizesMap)
+      .map(([sz, qty]) => `<span class="card-size-pill">${escapeHtml(sz)}: ${qty}</span>`)
+      .join('');
     box.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.86rem;">
-        <span><strong>${escapeHtml(prod.name)}</strong> (${escapeHtml(prod.size)} · ${escapeHtml(prod.color)})</span>
-        <span class="stock-badge">Actual: ${prod.stock}</span>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:0.86rem;">
+        <div>
+          <strong>${escapeHtml(prod.name)}</strong> (${escapeHtml(prod.color)})
+          <div class="card-sizes-row">${breakdown}</div>
+        </div>
+        <span class="stock-badge">Total: ${prod.stock}</span>
       </div>`;
   }
 
   /* ---------- 3. ARTÍCULOS (Nuevo Artículo) ---------- */
   function initArticleForm() {
     const sizePills = document.getElementById('artSizePills');
-    const sizeInput = document.getElementById('artSize');
+    const sizesQtyList = document.getElementById('artSizesQtyList');
+    const totalBadge = document.getElementById('artTotalStockBadge');
+    let selectedSizes = { S: 5 };
+
+    function renderSelectedSizesInputs() {
+      const entries = Object.entries(selectedSizes);
+      sizePills.querySelectorAll('.size-circle-btn').forEach((btn) => {
+        btn.classList.toggle('active', Object.prototype.hasOwnProperty.call(selectedSizes, btn.dataset.size));
+      });
+
+      if (entries.length === 0) {
+        sizesQtyList.innerHTML = `<div style="grid-column:1/-1; font-size:0.82rem; color:var(--ink-secondary);">Selecciona al menos una talla arriba.</div>`;
+        totalBadge.textContent = 'Total: 0 uds';
+        return;
+      }
+
+      sizesQtyList.innerHTML = entries
+        .map(
+          ([sz, qty]) => `
+          <div class="size-qty-chip">
+            <strong>${escapeHtml(sz)}</strong>
+            <input type="number" min="0" step="1" value="${qty}" data-size-qty="${escapeHtml(sz)}" aria-label="Cantidad talla ${escapeHtml(sz)}" />
+          </div>`
+        )
+        .join('');
+
+      const sum = entries.reduce((acc, [, q]) => acc + (parseInt(q, 10) || 0), 0);
+      totalBadge.textContent = `Total: ${sum} uds`;
+    }
+
+    renderSelectedSizesInputs();
+
     sizePills.addEventListener('click', (e) => {
       const btn = e.target.closest('.size-circle-btn');
       if (!btn) return;
-      sizePills.querySelectorAll('.size-circle-btn').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      sizeInput.value = btn.dataset.size;
+      const sz = btn.dataset.size;
+      if (Object.prototype.hasOwnProperty.call(selectedSizes, sz)) {
+        if (Object.keys(selectedSizes).length === 1) {
+          showToast('Debe quedar al menos una talla seleccionada', 'error');
+          return;
+        }
+        delete selectedSizes[sz];
+      } else {
+        selectedSizes[sz] = 1;
+      }
+      renderSelectedSizesInputs();
+    });
+
+    sizesQtyList.addEventListener('input', (e) => {
+      const inp = e.target.closest('[data-size-qty]');
+      if (!inp) return;
+      const sz = inp.dataset.sizeQty;
+      selectedSizes[sz] = Math.max(0, parseInt(inp.value, 10) || 0);
+      const sum = Object.values(selectedSizes).reduce((acc, q) => acc + (parseInt(q, 10) || 0), 0);
+      totalBadge.textContent = `Total: ${sum} uds`;
     });
 
     const genderControl = document.getElementById('artGenderControl');
@@ -336,10 +421,13 @@
       const barcode = document.getElementById('artBarcode').value.trim();
       const name = document.getElementById('artName').value.trim();
       const price = parseFloat(document.getElementById('artPrice').value);
-      const stock = parseInt(document.getElementById('artStock').value, 10);
-      const size = document.getElementById('artSize').value;
       const color = document.getElementById('artColor').value.trim();
       const gender = document.getElementById('artGender').value;
+
+      if (Object.keys(selectedSizes).length === 0) {
+        showToast('Selecciona al menos una talla', 'error');
+        return;
+      }
 
       if (Store.findProductByBarcode(barcode)) {
         showToast('Ya existe una prenda con ese código de barras', 'error');
@@ -352,8 +440,7 @@
           barcode,
           name,
           price,
-          stock,
-          size,
+          sizes: { ...selectedSizes },
           color,
           gender,
           image: uploadedArticlePhoto,
@@ -364,10 +451,8 @@
         uploadedArticlePhoto = '';
         photoPreview.style.display = 'none';
         photoPlaceholder.style.display = 'block';
-        sizeInput.value = 'S';
-        sizePills.querySelectorAll('.size-circle-btn').forEach((b) => {
-          b.classList.toggle('active', b.dataset.size === 'S');
-        });
+        selectedSizes = { S: 5 };
+        renderSelectedSizesInputs();
         genderInput.value = 'Masculino';
         genderControl.querySelectorAll('.segment-btn').forEach((b) => {
           b.classList.toggle('active', b.dataset.gender === 'Masculino');
@@ -622,12 +707,13 @@
     document.getElementById('restockForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const prodId = document.getElementById('restockProductSelect').value;
+      const size = document.getElementById('restockSizeSelect').value;
       const qty = parseInt(document.getElementById('restockQtyInput').value, 10);
       try {
-        const updated = await Store.addStock(prodId, qty);
+        const updated = await Store.addStock(prodId, qty, size);
         if (updated) {
           closeModal('restockModal');
-          showToast(`+${qty} unidades agregadas a ${updated.name}`);
+          showToast(`+${qty} uds (Talla ${size}) agregadas a ${updated.name}`);
           renderCurrentView();
         }
       } catch (err) {

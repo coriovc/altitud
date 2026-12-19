@@ -47,7 +47,8 @@ function ensureSchemaAndSeed(PDO $pdo): void
           `barcode` VARCHAR(80) NOT NULL UNIQUE,
           `name` VARCHAR(180) NOT NULL,
           `price` DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
-          `size` VARCHAR(20) NOT NULL,
+          `size` VARCHAR(80) NOT NULL,
+          `sizes` TEXT NULL,
           `stock` INT NOT NULL DEFAULT 0,
           `color` VARCHAR(80) NOT NULL,
           `gender` ENUM('Masculino', 'Femenino') NOT NULL DEFAULT 'Masculino',
@@ -55,6 +56,13 @@ function ensureSchemaAndSeed(PDO $pdo): void
           `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     ");
+
+    // Migración automática si la tabla ya existía sin columna `sizes`
+    $colCheck = $pdo->query("SHOW COLUMNS FROM `products` LIKE 'sizes'")->fetch();
+    if (!$colCheck) {
+        $pdo->exec("ALTER TABLE `products` MODIFY `size` VARCHAR(80) NOT NULL");
+        $pdo->exec("ALTER TABLE `products` ADD COLUMN `sizes` TEXT NULL AFTER `size`");
+    }
 
     $pdo->exec("
         CREATE TABLE IF NOT EXISTS `clients` (
@@ -108,13 +116,13 @@ function ensureSchemaAndSeed(PDO $pdo): void
     $count = (int) $pdo->query("SELECT COUNT(*) FROM products")->fetchColumn();
     if ($count === 0) {
         $seedProducts = [
-            ['prod-1', '7501001001011', 'Chaqueta Utility Oversize', 68.50, 'M', 14, 'Verde Oliva', 'Masculino', makeGarmentSvg('#E6F5F4', '#0F2F2F', '#2EF2E2', 'UTILITY M')],
-            ['prod-2', '7501001001028', 'Blazer Sastre Minimal', 84.00, 'S', 9, 'Beige Arena', 'Femenino', makeGarmentSvg('#F4FAFA', '#C8B89E', '#0F2F2F', 'BLAZER S')],
-            ['prod-3', '7501001001035', 'Camisa Lino Relaxed', 42.00, 'L', 4, 'Blanco Hueso', 'Masculino', makeGarmentSvg('#E6F5F4', '#FFFFFF', '#0F2F2F', 'LINO L')],
-            ['prod-4', '7501001001042', 'Vestido Midi Ribbed', 56.00, 'M', 11, 'Negro Carbón', 'Femenino', makeGarmentSvg('#E6F5F4', '#1E2D2D', '#2EF2E2', 'MIDI M')],
-            ['prod-5', '7501001001059', 'Sudadera Heavyweight Essential', 49.50, 'XL', 3, 'Terracota', 'Masculino', makeGarmentSvg('#F4FAFA', '#D96B38', '#0F2F2F', 'HOODIE XL')],
+            ['prod-1', '7501001001011', 'Chaqueta Utility Oversize', 68.50, 'M, L', json_encode(['M' => 8, 'L' => 6]), 14, 'Verde Oliva', 'Masculino', makeGarmentSvg('#E6F5F4', '#0F2F2F', '#2EF2E2', 'UTILITY')],
+            ['prod-2', '7501001001028', 'Blazer Sastre Minimal', 84.00, 'S, M', json_encode(['S' => 5, 'M' => 4]), 9, 'Beige Arena', 'Femenino', makeGarmentSvg('#F4FAFA', '#C8B89E', '#0F2F2F', 'BLAZER')],
+            ['prod-3', '7501001001035', 'Camisa Lino Relaxed', 42.00, 'L', json_encode(['L' => 4]), 4, 'Blanco Hueso', 'Masculino', makeGarmentSvg('#E6F5F4', '#FFFFFF', '#0F2F2F', 'LINO L')],
+            ['prod-4', '7501001001042', 'Vestido Midi Ribbed', 56.00, 'S, M', json_encode(['S' => 5, 'M' => 6]), 11, 'Negro Carbón', 'Femenino', makeGarmentSvg('#E6F5F4', '#1E2D2D', '#2EF2E2', 'MIDI')],
+            ['prod-5', '7501001001059', 'Sudadera Heavyweight Essential', 49.50, 'XL', json_encode(['XL' => 3]), 3, 'Terracota', 'Masculino', makeGarmentSvg('#F4FAFA', '#D96B38', '#0F2F2F', 'HOODIE XL')],
         ];
-        $stmt = $pdo->prepare("INSERT INTO products (id, barcode, name, price, size, stock, color, gender, image) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
+        $stmt = $pdo->prepare("INSERT INTO products (id, barcode, name, price, size, sizes, stock, color, gender, image) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
         foreach ($seedProducts as $p) {
             $stmt->execute($p);
         }
@@ -128,6 +136,24 @@ function ensureSchemaAndSeed(PDO $pdo): void
     }
 }
 
+function normalizeProductRow(array $p): array
+{
+    $p['price'] = (float) $p['price'];
+    $p['stock'] = (int) $p['stock'];
+    $decoded = !empty($p['sizes']) ? json_decode((string) $p['sizes'], true) : null;
+    if (is_array($decoded) && count($decoded) > 0) {
+        $cleanSizes = [];
+        foreach ($decoded as $sz => $qty) {
+            $cleanSizes[(string) $sz] = max(0, (int) $qty);
+        }
+        $p['sizes'] = $cleanSizes;
+    } else {
+        $fallbackSize = trim((string) ($p['size'] ?: 'U'));
+        $p['sizes'] = [$fallbackSize => $p['stock']];
+    }
+    return $p;
+}
+
 try {
     $pdo = getDB();
     ensureSchemaAndSeed($pdo);
@@ -135,10 +161,9 @@ try {
     $action = $_GET['action'] ?? '';
 
     if ($action === 'bootstrap') {
-        $products = $pdo->query("SELECT id, barcode, name, price, size, stock, color, gender, image, created_at AS createdAt FROM products ORDER BY created_at DESC")->fetchAll();
+        $products = $pdo->query("SELECT id, barcode, name, price, size, sizes, stock, color, gender, image, created_at AS createdAt FROM products ORDER BY created_at DESC")->fetchAll();
         foreach ($products as &$p) {
-            $p['price'] = (float) $p['price'];
-            $p['stock'] = (int) $p['stock'];
+            $p = normalizeProductRow($p);
         }
 
         $salesRows = $pdo->query("SELECT id, client_id, client_cedula, client_first_name, client_last_name, total, created_at FROM sales ORDER BY created_at DESC")->fetchAll();
@@ -217,15 +242,31 @@ try {
         $barcode = trim((string) ($body['barcode'] ?? ''));
         $name = trim((string) ($body['name'] ?? ''));
         $price = (float) ($body['price'] ?? 0);
-        $size = trim((string) ($body['size'] ?? 'S'));
-        $stock = max(0, (int) ($body['stock'] ?? 0));
+        $rawSizes = $body['sizes'] ?? null;
         $color = trim((string) ($body['color'] ?? ''));
         $gender = ($body['gender'] ?? 'Masculino') === 'Femenino' ? 'Femenino' : 'Masculino';
         $image = (string) ($body['image'] ?? '');
 
-        if ($barcode === '' || $name === '' || $color === '') {
-            jsonResponse(['ok' => false, 'error' => 'Completa todos los campos requeridos.'], 400);
+        $sizesMap = [];
+        if (is_array($rawSizes) && count($rawSizes) > 0) {
+            foreach ($rawSizes as $sz => $qty) {
+                $cleanSz = trim((string) $sz);
+                if ($cleanSz !== '') {
+                    $sizesMap[$cleanSz] = max(0, (int) $qty);
+                }
+            }
+        } else {
+            $fallbackSize = trim((string) ($body['size'] ?? 'S'));
+            $sizesMap[$fallbackSize] = max(0, (int) ($body['stock'] ?? 0));
         }
+
+        if ($barcode === '' || $name === '' || $color === '' || count($sizesMap) === 0) {
+            jsonResponse(['ok' => false, 'error' => 'Completa todos los campos requeridos y al menos una talla.'], 400);
+        }
+
+        $stock = array_sum($sizesMap);
+        $sizeLabel = implode(', ', array_keys($sizesMap));
+        $sizesJson = json_encode($sizesMap, JSON_UNESCAPED_UNICODE);
 
         $dup = $pdo->prepare("SELECT id FROM products WHERE barcode = ?");
         $dup->execute([$barcode]);
@@ -234,12 +275,12 @@ try {
         }
 
         if ($image === '') {
-            $image = makeGarmentSvg('#E6F5F4', '#0F2F2F', '#2EF2E2', $size ?: 'PRENDA');
+            $image = makeGarmentSvg('#E6F5F4', '#0F2F2F', '#2EF2E2', $sizeLabel ?: 'PRENDA');
         }
 
         $id = 'prod-' . time() . '-' . bin2hex(random_bytes(2));
-        $stmt = $pdo->prepare("INSERT INTO products (id, barcode, name, price, size, stock, color, gender, image) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
-        $stmt->execute([$id, $barcode, $name, $price, $size, $stock, $color, $gender, $image]);
+        $stmt = $pdo->prepare("INSERT INTO products (id, barcode, name, price, size, sizes, stock, color, gender, image) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+        $stmt->execute([$id, $barcode, $name, $price, $sizeLabel, $sizesJson, $stock, $color, $gender, $image]);
 
         jsonResponse([
             'ok' => true,
@@ -248,7 +289,8 @@ try {
                 'barcode' => $barcode,
                 'name' => $name,
                 'price' => $price,
-                'size' => $size,
+                'size' => $sizeLabel,
+                'sizes' => $sizesMap,
                 'stock' => $stock,
                 'color' => $color,
                 'gender' => $gender,
@@ -260,23 +302,35 @@ try {
 
     if ($action === 'add_stock') {
         $productId = trim((string) ($body['productId'] ?? ''));
+        $sizeKey = trim((string) ($body['size'] ?? ''));
         $qty = (int) ($body['qty'] ?? 0);
 
         if ($productId === '' || $qty <= 0) {
             jsonResponse(['ok' => false, 'error' => 'Cantidad o producto inválido.'], 400);
         }
 
-        $stmt = $pdo->prepare("UPDATE products SET stock = stock + ? WHERE id = ?");
-        $stmt->execute([$qty, $productId]);
-
-        $fetch = $pdo->prepare("SELECT id, barcode, name, price, size, stock, color, gender, image FROM products WHERE id = ?");
+        $fetch = $pdo->prepare("SELECT id, barcode, name, price, size, sizes, stock, color, gender, image FROM products WHERE id = ?");
         $fetch->execute([$productId]);
         $prod = $fetch->fetch();
         if (!$prod) {
             jsonResponse(['ok' => false, 'error' => 'Producto no encontrado.'], 404);
         }
-        $prod['price'] = (float) $prod['price'];
-        $prod['stock'] = (int) $prod['stock'];
+
+        $prod = normalizeProductRow($prod);
+        $sizesMap = $prod['sizes'];
+        if ($sizeKey === '') {
+            $sizeKey = (string) array_key_first($sizesMap);
+        }
+        $sizesMap[$sizeKey] = ($sizesMap[$sizeKey] ?? 0) + $qty;
+        $newStock = array_sum($sizesMap);
+        $newSizeLabel = implode(', ', array_keys($sizesMap));
+
+        $stmt = $pdo->prepare("UPDATE products SET size = ?, sizes = ?, stock = ? WHERE id = ?");
+        $stmt->execute([$newSizeLabel, json_encode($sizesMap, JSON_UNESCAPED_UNICODE), $newStock, $productId]);
+
+        $prod['size'] = $newSizeLabel;
+        $prod['sizes'] = $sizesMap;
+        $prod['stock'] = $newStock;
 
         jsonResponse(['ok' => true, 'product' => $prod]);
     }
@@ -299,11 +353,12 @@ try {
             $total = 0.0;
             $verifiedItems = [];
 
-            $lockStmt = $pdo->prepare("SELECT id, barcode, name, size, color, price, stock FROM products WHERE id = ? FOR UPDATE");
-            $deductStmt = $pdo->prepare("UPDATE products SET stock = stock - ? WHERE id = ?");
+            $lockStmt = $pdo->prepare("SELECT id, barcode, name, size, sizes, color, price, stock FROM products WHERE id = ? FOR UPDATE");
+            $deductStmt = $pdo->prepare("UPDATE products SET sizes = ?, stock = ? WHERE id = ?");
 
             foreach ($cartItems as $item) {
                 $pid = (string) ($item['productId'] ?? '');
+                $chosenSize = trim((string) ($item['size'] ?? ''));
                 $qty = (int) ($item['qty'] ?? 0);
                 if ($pid === '' || $qty <= 0) {
                     throw new RuntimeException('Ítem inválido en el carrito.');
@@ -314,11 +369,21 @@ try {
                 if (!$prod) {
                     throw new RuntimeException('Uno de los productos ya no existe en el inventario.');
                 }
-                if ((int) $prod['stock'] < $qty) {
-                    throw new RuntimeException('Stock insuficiente para "' . $prod['name'] . '". Disponible: ' . $prod['stock'] . '.');
+                $prod = normalizeProductRow($prod);
+                $sizesMap = $prod['sizes'];
+                if ($chosenSize === '') {
+                    $chosenSize = (string) array_key_first($sizesMap);
+                }
+                $availableForSize = $sizesMap[$chosenSize] ?? 0;
+
+                if ($availableForSize < $qty) {
+                    throw new RuntimeException('Stock insuficiente para "' . $prod['name'] . '" talla ' . $chosenSize . '. Disponible: ' . $availableForSize . '.');
                 }
 
-                $deductStmt->execute([$qty, $pid]);
+                $sizesMap[$chosenSize] = $availableForSize - $qty;
+                $newTotalStock = array_sum($sizesMap);
+                $deductStmt->execute([json_encode($sizesMap, JSON_UNESCAPED_UNICODE), $newTotalStock, $pid]);
+
                 $price = (float) $prod['price'];
                 $subtotal = $price * $qty;
                 $total += $subtotal;
@@ -327,7 +392,7 @@ try {
                     'productId' => $prod['id'],
                     'barcode' => $prod['barcode'],
                     'name' => $prod['name'],
-                    'size' => $prod['size'],
+                    'size' => $chosenSize,
                     'color' => $prod['color'],
                     'price' => $price,
                     'qty' => $qty,

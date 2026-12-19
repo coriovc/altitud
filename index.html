@@ -289,23 +289,18 @@
             <input type="text" id="artName" class="form-control" placeholder="Ej: Pantalón Cargo Relaxed" required />
           </div>
 
-          <div class="form-grid two-col">
-            <!-- Price -->
-            <div class="form-group">
-              <label class="form-label" for="artPrice">Precio de venta ($) *</label>
-              <input type="number" id="artPrice" class="form-control" step="0.01" min="0.01" placeholder="0.00" required />
-            </div>
-
-            <!-- Initial Qty -->
-            <div class="form-group">
-              <label class="form-label" for="artStock">Cantidad inicial *</label>
-              <input type="number" id="artStock" class="form-control" min="0" step="1" placeholder="10" required />
-            </div>
+          <!-- Price -->
+          <div class="form-group">
+            <label class="form-label" for="artPrice">Precio de venta ($) *</label>
+            <input type="number" id="artPrice" class="form-control" step="0.01" min="0.01" placeholder="0.00" required />
           </div>
 
-          <!-- Sizes -->
+          <!-- Multi-Size + Quantity Selector -->
           <div class="form-group">
-            <label class="form-label">Talla *</label>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <label class="form-label">Tallas y cantidad inicial *</label>
+              <span class="stock-badge" id="artTotalStockBadge">Total: 0 uds</span>
+            </div>
             <div class="size-pills-group" id="artSizePills">
               <button type="button" class="size-circle-btn" data-size="XS">XS</button>
               <button type="button" class="size-circle-btn active" data-size="S">S</button>
@@ -314,7 +309,7 @@
               <button type="button" class="size-circle-btn" data-size="XL">XL</button>
               <button type="button" class="size-circle-btn" data-size="XXL">XXL</button>
             </div>
-            <input type="hidden" id="artSize" value="S" required />
+            <div id="artSizesQtyList" class="size-qty-list"></div>
           </div>
 
           <div class="form-grid two-col">
@@ -495,9 +490,22 @@
           </div>
         </div>
         <div id="restockCurrentInfo" class="panel-card" style="background: var(--bg-sand); padding: 12px; display:none;"></div>
-        <div class="form-group">
-          <label class="form-label" for="restockQtyInput">Unidades a sumar al stock actual</label>
-          <input type="number" id="restockQtyInput" class="form-control" min="1" step="1" placeholder="Ej: 12" required />
+        <div class="form-grid two-col">
+          <div class="form-group">
+            <label class="form-label" for="restockSizeSelect">Talla</label>
+            <select id="restockSizeSelect" class="form-control" required>
+              <option value="XS">XS</option>
+              <option value="S">S</option>
+              <option value="M">M</option>
+              <option value="L">L</option>
+              <option value="XL">XL</option>
+              <option value="XXL">XXL</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="restockQtyInput">Unidades a sumar</label>
+            <input type="number" id="restockQtyInput" class="form-control" min="1" step="1" placeholder="Ej: 12" required />
+          </div>
         </div>
         <button type="submit" class="btn btn-primary btn-block">Sumar al inventario</button>
       </form>

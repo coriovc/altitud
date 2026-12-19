@@ -71,10 +71,10 @@
       return res.product;
     },
 
-    async addStock(productId, qtyToAdd) {
+    async addStock(productId, qtyToAdd, size = '') {
       const qty = parseInt(qtyToAdd, 10);
       if (!qty || qty <= 0) throw new Error('Ingresa una cantidad válida.');
-      const res = await apiRequest('add_stock', 'POST', { productId, qty });
+      const res = await apiRequest('add_stock', 'POST', { productId, qty, size });
       if (res.product) {
         const idx = state.products.findIndex((p) => p.id === res.product.id);
         if (idx !== -1) state.products[idx] = res.product;
