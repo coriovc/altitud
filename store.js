@@ -281,6 +281,46 @@
     },
   };
 
+  /* ---------- Theme (Light / Dark) ---------- */
+  const THEME_KEY = 'altitud_theme';
+
+  function getTheme() {
+    return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
+  }
+
+  function applyTheme(theme) {
+    const next = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem(THEME_KEY, next);
+    document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+      btn.setAttribute('aria-label', next === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+      btn.title = next === 'dark' ? 'Modo claro' : 'Modo oscuro';
+      const sun = btn.querySelector('.icon-sun');
+      const moon = btn.querySelector('.icon-moon');
+      if (sun) sun.style.display = next === 'dark' ? 'block' : 'none';
+      if (moon) moon.style.display = next === 'dark' ? 'none' : 'block';
+    });
+  }
+
+  function toggleTheme() {
+    applyTheme(getTheme() === 'dark' ? 'light' : 'dark');
+  }
+
+  function initTheme() {
+    applyTheme(getTheme());
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-theme-toggle]');
+      if (btn) toggleTheme();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.documentElement.setAttribute('data-theme', getTheme());
+    document.addEventListener('DOMContentLoaded', initTheme);
+  } else {
+    initTheme();
+  }
+
   global.Altitud = {
     Store,
     Scanner,
@@ -289,5 +329,8 @@
     escapeHtml,
     compressImageToBase64,
     showToast,
+    toggleTheme,
+    applyTheme,
+    getTheme,
   };
 })(window);

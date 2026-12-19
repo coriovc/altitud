@@ -47,6 +47,74 @@
   --transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* ---------- Dark Mode Theme (#0F2F2F & #2EF2E2) ---------- */
+[data-theme='dark'] {
+  --bg-canvas: #081c1c;
+  --bg-surface: #0f2f2f;
+  --bg-sand: #153c3c;
+  --bg-sand-hover: #1d4d4d;
+
+  --ink-primary: #ecfdfb;
+  --ink-secondary: #98c5c2;
+  --ink-muted: #659491;
+  --ink-inverse: #0f2f2f;
+
+  --accent-coral: #133939;
+  --accent-coral-soft: rgba(255, 169, 77, 0.18);
+  --accent-sage: rgba(46, 242, 226, 0.18);
+  --accent-sage-ink: #2ef2e2;
+  --accent-danger-soft: rgba(229, 72, 77, 0.2);
+
+  --border-subtle: rgba(46, 242, 226, 0.14);
+  --border-strong: rgba(46, 242, 226, 0.28);
+
+  --shadow-card: 0 6px 24px rgba(0, 0, 0, 0.32);
+  --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+[data-theme='dark'] .hero-card.yellow,
+[data-theme='dark'] .pos-scan-hero,
+[data-theme='dark'] .btn-yellow,
+[data-theme='dark'] .sidebar-nav-btn.active,
+[data-theme='dark'] .quick-menu-tile.highlight .quick-menu-icon {
+  color: #0f2f2f;
+}
+
+[data-theme='dark'] .hero-card.coral {
+  color: #ecfdfb;
+  border: 1px solid var(--border-subtle);
+}
+
+[data-theme='dark'] .btn-primary,
+[data-theme='dark'] .pos-header-cta {
+  background: var(--accent-yellow);
+  color: #0f2f2f;
+}
+
+[data-theme='dark'] .btn-primary:hover,
+[data-theme='dark'] .pos-header-cta:hover {
+  background: var(--accent-yellow-dark);
+}
+
+[data-theme='dark'] .pos-header-cta .dot-yellow {
+  background: #0f2f2f;
+}
+
+[data-theme='dark'] .brand-logo {
+  background: var(--accent-yellow);
+  color: #0f2f2f;
+}
+
+[data-theme='dark'] .stock-badge.low {
+  color: #ffd18c;
+}
+
+[data-theme='dark'] .toast.success {
+  background: var(--bg-sand);
+  color: var(--ink-primary);
+}
+
 *,
 *::before,
 *::after {
