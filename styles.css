@@ -48,19 +48,19 @@
   --transition: 0.28s var(--ease-spring);
 }
 
-/* ---------- Dark Mode Theme (Deep Black + #0F2F2F Main Cards + Gray Secondary + #2EF2E2) ---------- */
+/* ---------- Dark Mode Theme (Deep Black + Gray Cards + #2EF2E2 Accent) ---------- */
 [data-theme='dark'] {
   --bg-canvas: #030303;
-  --bg-surface: #0f2f2f;
-  --bg-sand: #1c1f21;
-  --bg-sand-hover: #272b2e;
+  --bg-surface: #141618;
+  --bg-sand: #1f2326;
+  --bg-sand-hover: #292e32;
 
   --ink-primary: #f4fffe;
   --ink-secondary: #a6b8b7;
   --ink-muted: #708281;
   --ink-inverse: #0f2f2f;
 
-  --accent-coral: #0f2f2f;
+  --accent-coral: #141618;
   --accent-coral-soft: rgba(255, 169, 77, 0.18);
   --accent-sage: rgba(46, 242, 226, 0.18);
   --accent-sage-ink: #2ef2e2;
@@ -72,6 +72,11 @@
   --shadow-card: 0 6px 24px rgba(0, 0, 0, 0.65);
   --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.8);
   --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.85);
+}
+
+[data-theme='dark'] .pos-scan-hero .btn-primary {
+  background: #0f2f2f;
+  color: #ffffff;
 }
 
 [data-theme='dark'] .kpi-box,
