@@ -42,7 +42,7 @@ foreach ($rel in $files) {
     if (-not (Test-Path $localPath)) { continue }
     $remoteUrl = "ftp://$hostName$remoteDir/$rel"
     Write-Host "Subiendo $rel -> $remoteUrl" -ForegroundColor Cyan
-    & curl.exe --silent --show-error --fail --ftp-create-dirs --ssl-reqd --user "$user`:$pass" -T $localPath $remoteUrl
+    & curl.exe --silent --show-error --fail --ftp-create-dirs --max-time 20 --user "$user`:$pass" -T $localPath $remoteUrl
     if ($LASTEXITCODE -ne 0) {
         Write-Host "Error al subir $rel (código $LASTEXITCODE)." -ForegroundColor Red
         exit $LASTEXITCODE
