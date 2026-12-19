@@ -1,0 +1,5 @@
+# Credenciales locales / producción (no subir a GitHub)
+api/config.local.php
+.env.deploy
+.DS_Store
+Thumbs.db

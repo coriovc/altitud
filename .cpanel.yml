@@ -1,0 +1,13 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/$USER/public_html/
+    - /bin/mkdir -p $DEPLOYPATH/api
+    - /bin/cp -f index.html $DEPLOYPATH
+    - /bin/cp -f ventas.html $DEPLOYPATH
+    - /bin/cp -f styles.css $DEPLOYPATH
+    - /bin/cp -f store.js $DEPLOYPATH
+    - /bin/cp -f app.js $DEPLOYPATH
+    - /bin/cp -f ventas.js $DEPLOYPATH
+    - /bin/cp -f api/api.php $DEPLOYPATH/api/
+    - /bin/cp -f api/config.php $DEPLOYPATH/api/

@@ -330,8 +330,9 @@
       });
     });
 
-    document.getElementById('newArticleForm').addEventListener('submit', (e) => {
+    document.getElementById('newArticleForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const submitBtn = e.target.querySelector('button[type="submit"]');
       const barcode = document.getElementById('artBarcode').value.trim();
       const name = document.getElementById('artName').value.trim();
       const price = parseFloat(document.getElementById('artPrice').value);
@@ -345,33 +346,40 @@
         return;
       }
 
-      Store.addProduct({
-        barcode,
-        name,
-        price,
-        stock,
-        size,
-        color,
-        gender,
-        image: uploadedArticlePhoto,
-      });
+      try {
+        submitBtn.disabled = true;
+        await Store.addProduct({
+          barcode,
+          name,
+          price,
+          stock,
+          size,
+          color,
+          gender,
+          image: uploadedArticlePhoto,
+        });
 
-      // Reset form
-      e.target.reset();
-      uploadedArticlePhoto = '';
-      photoPreview.style.display = 'none';
-      photoPlaceholder.style.display = 'block';
-      sizeInput.value = 'S';
-      sizePills.querySelectorAll('.size-circle-btn').forEach((b) => {
-        b.classList.toggle('active', b.dataset.size === 'S');
-      });
-      genderInput.value = 'Masculino';
-      genderControl.querySelectorAll('.segment-btn').forEach((b) => {
-        b.classList.toggle('active', b.dataset.gender === 'Masculino');
-      });
+        // Reset form
+        e.target.reset();
+        uploadedArticlePhoto = '';
+        photoPreview.style.display = 'none';
+        photoPlaceholder.style.display = 'block';
+        sizeInput.value = 'S';
+        sizePills.querySelectorAll('.size-circle-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.size === 'S');
+        });
+        genderInput.value = 'Masculino';
+        genderControl.querySelectorAll('.segment-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.gender === 'Masculino');
+        });
 
-      showToast('Prenda guardada en el inventario');
-      navigateTo('inventario');
+        showToast('Prenda guardada en el inventario');
+        navigateTo('inventario');
+      } catch (err) {
+        showToast(err.message || 'No se pudo guardar la prenda', 'error');
+      } finally {
+        submitBtn.disabled = false;
+      }
     });
   }
 
@@ -611,15 +619,19 @@
       });
     });
 
-    document.getElementById('restockForm').addEventListener('submit', (e) => {
+    document.getElementById('restockForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const prodId = document.getElementById('restockProductSelect').value;
       const qty = parseInt(document.getElementById('restockQtyInput').value, 10);
-      const updated = Store.addStock(prodId, qty);
-      if (updated) {
-        closeModal('restockModal');
-        showToast(`+${qty} unidades agregadas a ${updated.name}`);
-        renderCurrentView();
+      try {
+        const updated = await Store.addStock(prodId, qty);
+        if (updated) {
+          closeModal('restockModal');
+          showToast(`+${qty} unidades agregadas a ${updated.name}`);
+          renderCurrentView();
+        }
+      } catch (err) {
+        showToast(err.message || 'Error al actualizar stock', 'error');
       }
     });
 
@@ -628,19 +640,23 @@
 
     // Suppliers modal
     document.getElementById('btnNewSupplier').addEventListener('click', () => openSupplierModal(null));
-    document.getElementById('supplierForm').addEventListener('submit', (e) => {
+    document.getElementById('supplierForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      Store.upsertSupplier({
-        id: document.getElementById('supId').value || undefined,
-        company: document.getElementById('supCompany').value,
-        contact: document.getElementById('supContact').value,
-        phone: document.getElementById('supPhone').value,
-        category: document.getElementById('supCategory').value,
-        notes: document.getElementById('supNotes').value,
-      });
-      closeModal('supplierModal');
-      showToast('Proveedor guardado');
-      renderSuppliers();
+      try {
+        await Store.upsertSupplier({
+          id: document.getElementById('supId').value || undefined,
+          company: document.getElementById('supCompany').value,
+          contact: document.getElementById('supContact').value,
+          phone: document.getElementById('supPhone').value,
+          category: document.getElementById('supCategory').value,
+          notes: document.getElementById('supNotes').value,
+        });
+        closeModal('supplierModal');
+        showToast('Proveedor guardado');
+        renderSuppliers();
+      } catch (err) {
+        showToast(err.message || 'No se pudo guardar el proveedor', 'error');
+      }
     });
 
     // Scanner modal controls
@@ -648,15 +664,23 @@
     document.getElementById('btnScannerManualSubmit').addEventListener('click', () => Scanner.submitManual());
     document.getElementById('btnScannerManualTrigger').addEventListener('click', () => Scanner.submitManual());
 
-    // Live cross-tab sync with ventas.html
-    window.addEventListener('storage', () => {
-      renderCurrentView();
+    // Refresh from MySQL when returning to tab
+    window.addEventListener('focus', async () => {
+      try {
+        await Store.refresh();
+        renderCurrentView();
+      } catch (_) {}
     });
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('DOMContentLoaded', async () => {
     initArticleForm();
     initEvents();
-    renderDashboard();
+    try {
+      await Store.init();
+      renderDashboard();
+    } catch (err) {
+      showToast('Error conectando con la base de datos: ' + err.message, 'error');
+    }
   });
 })();

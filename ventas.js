@@ -175,10 +175,11 @@
   }
 
   /* ---------- Complete Sale ---------- */
-  function handleCompleteSale() {
+  async function handleCompleteSale() {
     const cedula = document.getElementById('posCedula').value.trim();
     const firstName = document.getElementById('posFirstName').value.trim();
     const lastName = document.getElementById('posLastName').value.trim();
+    const btn = document.getElementById('btnCompleteSale');
 
     if (!cedula || !firstName || !lastName) {
       showToast('Ingresa cédula, nombre y apellido del cliente', 'error');
@@ -192,7 +193,9 @@
     }
 
     try {
-      const sale = Store.completeSale({
+      btn.disabled = true;
+      btn.textContent = 'Registrando...';
+      const sale = await Store.completeSale({
         cedula,
         firstName,
         lastName,
@@ -214,6 +217,9 @@
       document.getElementById('saleSuccessModal').classList.add('open');
     } catch (err) {
       showToast(err.message || 'No se pudo completar la venta', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Registrar venta';
     }
   }
 
@@ -262,15 +268,23 @@
     document.getElementById('btnScannerManualSubmit').addEventListener('click', () => Scanner.submitManual());
     document.getElementById('btnScannerManualTrigger').addEventListener('click', () => Scanner.submitManual());
 
-    // Live sync if inventory changes in index.html
-    window.addEventListener('storage', () => {
-      renderCatalogResults();
+    // Live sync when returning to POS tab
+    window.addEventListener('focus', async () => {
+      try {
+        await Store.refresh();
+        renderCatalogResults();
+      } catch (_) {}
     });
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('DOMContentLoaded', async () => {
     initEvents();
-    renderCatalogResults();
     renderCart();
+    try {
+      await Store.init();
+      renderCatalogResults();
+    } catch (err) {
+      showToast('Error conectando con la base de datos: ' + err.message, 'error');
+    }
   });
 })();
