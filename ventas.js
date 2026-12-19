@@ -26,12 +26,47 @@
     }
   }
 
-  /* ---------- Catalog Search ---------- */
+  /* ---------- Client Modal Search ---------- */
+  function renderClientModalList() {
+    const clients = Store.getClients();
+    const q = (document.getElementById('posClientModalSearch').value || '').trim().toLowerCase();
+    const container = document.getElementById('posClientModalList');
+
+    const filtered = clients.filter((c) => {
+      if (!q) return true;
+      return `${c.cedula} ${c.firstName} ${c.lastName}`.toLowerCase().includes(q);
+    });
+
+    if (filtered.length === 0) {
+      container.innerHTML = `<div class="empty-state"><p>${
+        clients.length === 0 ? 'Aún no hay clientes registrados.' : 'No se encontraron clientes.'
+      }</p></div>`;
+      return;
+    }
+
+    container.innerHTML = filtered
+      .map((c) => {
+        const initials = `${(c.firstName || 'C')[0]}${(c.lastName || '')[0] || ''}`.toUpperCase();
+        return `
+          <div class="list-item-card clickable" data-select-client="${escapeHtml(c.id)}">
+            <div class="avatar-badge">${escapeHtml(initials)}</div>
+            <div class="list-item-main">
+              <div class="list-item-title">${escapeHtml(c.firstName)} ${escapeHtml(c.lastName)}</div>
+              <div class="list-item-sub">Cédula: ${escapeHtml(c.cedula)}</div>
+            </div>
+            <span class="stock-badge">Elegir</span>
+          </div>`;
+      })
+      .join('');
+  }
+
+  /* ---------- Catalog Search (Dropdown on input, click item to add) ---------- */
   function renderCatalogResults() {
     const container = document.getElementById('posCatalogResults');
     const q = (document.getElementById('posSearchInput').value || '').trim().toLowerCase();
 
     if (!q) {
+      container.style.display = 'none';
       container.innerHTML = '';
       return;
     }
@@ -46,8 +81,9 @@
       );
     });
 
+    container.style.display = 'flex';
     if (filtered.length === 0) {
-      container.innerHTML = `<div class="empty-state"><p>No hay prendas que coincidan.</p></div>`;
+      container.innerHTML = `<div class="empty-state" style="padding:16px;"><p>No hay prendas que coincidan.</p></div>`;
       return;
     }
 
@@ -56,19 +92,16 @@
         const out = p.stock <= 0;
         const stockClass = out ? 'out' : p.stock <= 5 ? 'low' : '';
         return `
-          <div class="list-item-card" style="padding:10px 12px;">
+          <div class="list-item-card clickable" data-add-product="${escapeHtml(p.id)}" style="padding:10px 12px; ${out ? 'opacity:0.55;' : ''}">
             <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" class="cart-item-thumb" />
             <div class="list-item-main">
               <div class="list-item-title">${escapeHtml(p.name)}</div>
-              <div class="list-item-sub">Talla ${escapeHtml(p.size)} · ${escapeHtml(p.color)} · ${escapeHtml(p.barcode)}</div>
-              <div style="display:flex; align-items:center; gap:8px; margin-top:4px;">
-                <strong style="font-size:0.9rem;">${formatCurrency(p.price)}</strong>
-                <span class="stock-badge ${stockClass}">${out ? 'Agotado' : `Stock: ${p.stock}`}</span>
-              </div>
+              <div class="list-item-sub">${escapeHtml(p.color)} · ${escapeHtml(p.size)}</div>
             </div>
-            <button type="button" class="btn btn-yellow btn-sm" data-add-product="${escapeHtml(p.id)}" ${out ? 'disabled style="opacity:0.45; cursor:not-allowed;"' : ''}>
-              + Agregar
-            </button>
+            <div class="list-item-right">
+              <strong style="font-size:0.92rem;">${formatCurrency(p.price)}</strong>
+              <div><span class="stock-badge ${stockClass}">${out ? 'Agotado' : `Stock: ${p.stock}`}</span></div>
+            </div>
           </div>`;
       })
       .join('');
@@ -271,6 +304,17 @@
     document.getElementById('posCedula').addEventListener('input', handleCedulaLookup);
     document.getElementById('posSearchInput').addEventListener('input', renderCatalogResults);
 
+    document.getElementById('btnOpenClientSearch').addEventListener('click', () => {
+      document.getElementById('posClientModalSearch').value = '';
+      renderClientModalList();
+      document.getElementById('posClientSearchModal').classList.add('open');
+      setTimeout(() => document.getElementById('posClientModalSearch').focus(), 120);
+    });
+    document.getElementById('btnCloseClientSearch').addEventListener('click', () => {
+      document.getElementById('posClientSearchModal').classList.remove('open');
+    });
+    document.getElementById('posClientModalSearch').addEventListener('input', renderClientModalList);
+
     document.getElementById('btnPosScanBarcode').addEventListener('click', () => {
       Scanner.open((code) => {
         const prod = Store.findProductByBarcode(code);
@@ -287,6 +331,27 @@
       if (addBtn) {
         const prod = Store.findProductById(addBtn.dataset.addProduct);
         addProductToCart(prod);
+        document.getElementById('posSearchInput').value = '';
+        renderCatalogResults();
+        return;
+      }
+
+      if (!e.target.closest('.pos-search-dropdown-wrap')) {
+        const dd = document.getElementById('posCatalogResults');
+        if (dd) dd.style.display = 'none';
+      }
+
+      const selectClientRow = e.target.closest('[data-select-client]');
+      if (selectClientRow) {
+        const cli = Store.getClients().find((c) => c.id === selectClientRow.dataset.selectClient);
+        if (cli) {
+          document.getElementById('posCedula').value = cli.cedula;
+          document.getElementById('posFirstName').value = cli.firstName;
+          document.getElementById('posLastName').value = cli.lastName;
+          document.getElementById('clientLookupBadge').style.display = 'inline-flex';
+          document.getElementById('posClientSearchModal').classList.remove('open');
+          showToast(`Cliente: ${cli.firstName} ${cli.lastName}`);
+        }
       }
 
       const pickBtn = e.target.closest('[data-pick-prod]');

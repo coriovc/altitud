@@ -39,8 +39,14 @@
           <!-- Datos del Cliente -->
           <section class="panel-card">
             <div class="panel-card-header">
-              <h2 class="panel-card-title">Datos del cliente</h2>
-              <span id="clientLookupBadge" class="stock-badge" style="display:none;">Cliente frecuente</span>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <h2 class="panel-card-title">Datos del cliente</h2>
+                <span id="clientLookupBadge" class="stock-badge" style="display:none;">Cliente frecuente</span>
+              </div>
+              <button type="button" id="btnOpenClientSearch" class="btn btn-sand btn-sm">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                Clientes
+              </button>
             </div>
             <div class="form-grid">
               <div class="form-group">
@@ -62,7 +68,7 @@
 
           <!-- Prominent Barcode Scanner CTA -->
           <section class="pos-scan-hero">
-            <div>
+            <div style="min-width:0;">
               <div style="font-weight:800; font-size:1.05rem;">Escanear prenda</div>
               <div style="font-size:0.82rem; opacity:0.82;">Agrega al carrito automáticamente con la cámara</div>
             </div>
@@ -72,18 +78,18 @@
             </button>
           </section>
 
-          <!-- Manual Search Catalog -->
-          <section class="panel-card">
-            <div class="panel-card-header">
+          <!-- Manual Search Catalog (Dropdown only while typing) -->
+          <section class="panel-card" style="overflow: visible;">
+            <div class="panel-card-header" style="margin-bottom: 10px;">
               <h2 class="panel-card-title">Buscar prenda manualmente</h2>
             </div>
-            <div class="search-bar-wrap" style="margin-bottom: 12px;">
+            <div class="pos-search-dropdown-wrap">
               <div class="search-input-box">
                 <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                <input type="search" id="posSearchInput" class="search-input" placeholder="Nombre, talla o código de barras..." />
+                <input type="search" id="posSearchInput" class="search-input" placeholder="Escribe nombre, talla o código..." autocomplete="off" />
               </div>
+              <div id="posCatalogResults" class="pos-search-dropdown" style="display:none;"></div>
             </div>
-            <div id="posCatalogResults" class="stack-list" style="max-height: 360px; overflow-y: auto;"></div>
           </section>
         </div>
 
@@ -138,6 +144,23 @@
           <button type="button" class="btn btn-yellow" id="btnScannerManualSubmit">Agregar</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: BUSCAR CLIENTE REGISTRADO ================= -->
+  <div id="posClientSearchModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">Clientes registrados</h3>
+        <button class="icon-circle-btn" id="btnCloseClientSearch" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="search-bar-wrap">
+        <div class="search-input-box">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" id="posClientModalSearch" class="search-input" placeholder="Buscar por cédula, nombre o apellido..." autocomplete="off" />
+        </div>
+      </div>
+      <div id="posClientModalList" class="stack-list" style="max-height: 320px; overflow-y: auto;"></div>
     </div>
   </div>
 
