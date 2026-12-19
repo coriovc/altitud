@@ -1199,16 +1199,30 @@ a {
 .bottom-pill-dock {
   flex: 1;
   height: 62px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.68), rgba(230, 245, 244, 0.52));
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  backdrop-filter: blur(24px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
   border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-float);
+  box-shadow:
+    0 12px 32px rgba(15, 47, 47, 0.14),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.85),
+    inset 0 -2px 6px rgba(46, 242, 226, 0.16);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 6px;
+  padding: 5px;
   pointer-events: auto;
   transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+[data-theme='dark'] .bottom-pill-dock {
+  background: linear-gradient(135deg, rgba(15, 47, 47, 0.68), rgba(10, 22, 22, 0.62));
+  border-color: rgba(46, 242, 226, 0.26);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.65),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.22),
+    inset 0 -2px 8px rgba(46, 242, 226, 0.14);
 }
 
 .bottom-dock-wrap.menu-open .bottom-pill-dock {
@@ -1224,7 +1238,8 @@ a {
   display: grid;
   place-items: center;
   color: var(--ink-secondary);
-  transition: background-color var(--transition), color var(--transition), transform var(--transition);
+  position: relative;
+  transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dock-nav-btn:active {
@@ -1232,23 +1247,51 @@ a {
 }
 
 .dock-nav-btn.active {
-  background: var(--bg-sand);
+  background: linear-gradient(160deg, rgba(46, 242, 226, 0.42), rgba(46, 242, 226, 0.18));
   color: var(--ink-primary);
+  box-shadow:
+    0 4px 14px rgba(46, 242, 226, 0.24),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.85),
+    inset 0 -1px 3px rgba(15, 47, 47, 0.12);
+}
+
+[data-theme='dark'] .dock-nav-btn.active {
+  background: linear-gradient(160deg, rgba(46, 242, 226, 0.28), rgba(15, 47, 47, 0.55));
+  color: var(--accent-yellow);
+  box-shadow:
+    0 4px 16px rgba(46, 242, 226, 0.22),
+    inset 0 1px 1px rgba(255, 255, 255, 0.28),
+    inset 0 -1px 4px rgba(46, 242, 226, 0.2);
 }
 
 .dock-fab-btn {
   width: 62px;
   height: 62px;
   border-radius: 50%;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  box-shadow: var(--shadow-float);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(46, 242, 226, 0.22));
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  backdrop-filter: blur(24px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow:
+    0 12px 32px rgba(15, 47, 47, 0.16),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.9),
+    inset 0 -2px 6px rgba(46, 242, 226, 0.2);
   color: var(--ink-primary);
   display: grid;
   place-items: center;
   flex-shrink: 0;
   pointer-events: auto;
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color var(--transition), color var(--transition);
+}
+
+[data-theme='dark'] .dock-fab-btn {
+  background: linear-gradient(135deg, rgba(15, 47, 47, 0.75), rgba(46, 242, 226, 0.18));
+  border-color: rgba(46, 242, 226, 0.34);
+  color: var(--accent-yellow);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.65),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.24),
+    inset 0 -2px 8px rgba(46, 242, 226, 0.18);
 }
 
 .dock-fab-btn:active {
@@ -1289,17 +1332,29 @@ a {
   left: 12px;
   right: 82px;
   bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(230, 245, 244, 0.68));
+  -webkit-backdrop-filter: blur(26px) saturate(185%);
+  backdrop-filter: blur(26px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
   border-radius: 26px;
   padding: 14px 10px;
-  box-shadow: var(--shadow-modal);
+  box-shadow:
+    0 20px 50px rgba(15, 47, 47, 0.2),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.85);
   z-index: 94;
   opacity: 0;
   transform: translateY(18px) scale(0.94);
   transform-origin: bottom right;
   pointer-events: none;
   transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme='dark'] .quick-menu-popover {
+  background: linear-gradient(145deg, rgba(15, 47, 47, 0.8), rgba(10, 20, 20, 0.76));
+  border-color: rgba(46, 242, 226, 0.28);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.75),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.2);
 }
 
 .quick-menu-popover.open {
