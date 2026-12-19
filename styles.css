@@ -1304,8 +1304,8 @@ a {
 
 .quick-menu-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px 6px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 8px;
 }
 
 .quick-menu-tile {
