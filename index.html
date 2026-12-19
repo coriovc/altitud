@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ALTITUD — Gestión de Inventario &amp; POS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell with-sidebar">
+    <!-- Desktop Sidebar -->
+    <aside class="desktop-sidebar" aria-label="Navegación principal">
+      <div class="brand-mark" style="padding: 4px 8px 18px;">
+        <div class="brand-logo">A</div>
+        <div class="brand-text-group">
+          <span class="brand-greeting">Boutique &amp; POS</span>
+          <span class="brand-title">ALTITUD</span>
+        </div>
+      </div>
+
+      <button class="sidebar-nav-btn active" data-view="dashboard">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
+        Dashboard
+      </button>
+      <button class="sidebar-nav-btn" data-view="inventario">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
+        Inventario
+      </button>
+      <button class="sidebar-nav-btn" data-view="articulos">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        Artículos
+      </button>
+      <button class="sidebar-nav-btn" data-view="clientes">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Clientes
+      </button>
+      <button class="sidebar-nav-btn" data-view="ventas">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        Ventas
+      </button>
+      <button class="sidebar-nav-btn" data-view="proveedores">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+        Proveedores
+      </button>
+
+      <div style="margin-top: auto; padding-top: 16px;">
+        <a href="ventas.html" class="btn btn-primary btn-block">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+          Abrir Caja POS
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Top Header -->
+      <header class="top-header">
+        <div class="brand-mark">
+          <div class="brand-logo">A</div>
+          <div class="brand-text-group">
+            <span class="brand-greeting">Panel operativo</span>
+            <span class="brand-title">ALTITUD Ropa</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <a href="ventas.html" class="pos-header-cta" title="Ir al Punto de Venta">
+            <span class="dot-yellow"></span>
+            Punto de Venta
+          </a>
+        </div>
+      </header>
+
+      <!-- ================= 1. DASHBOARD ================= -->
+      <section id="view-dashboard" class="view-section active">
+        <div class="section-heading">
+          <div>
+            <h1>Dashboard</h1>
+            <p class="section-subtitle">Resumen de inventario y ventas en tiempo real</p>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <!-- Yellow Hero Card: Sales Summary -->
+          <article class="hero-card yellow">
+            <div class="hero-card-header">
+              <span class="hero-card-title">Resumen de Ventas</span>
+              <button class="card-action-pill" data-nav="ventas" title="Ver historial de ventas">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+            <div class="metrics-row-inline">
+              <div>
+                <div class="mini-stat-value" id="dashTodaySales">$0.00</div>
+                <div class="mini-stat-label">Ventas hoy</div>
+              </div>
+              <div>
+                <div class="mini-stat-value" id="dashMonthSales">$0.00</div>
+                <div class="mini-stat-label">Este mes</div>
+              </div>
+              <div>
+                <div class="mini-stat-value" id="dashOrdersCount">0</div>
+                <div class="mini-stat-label">Transacciones</div>
+              </div>
+            </div>
+            <div class="mini-bars" id="dashMiniBars" aria-hidden="true"></div>
+          </article>
+
+          <!-- Coral Card: Stock Status -->
+          <article class="hero-card coral">
+            <div class="hero-card-header">
+              <span class="hero-card-title">Estado del Stock</span>
+              <button class="card-action-pill" data-nav="inventario" title="Ir al inventario">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+            <div class="stock-status-body">
+              <div class="stock-legend">
+                <div class="legend-item">
+                  <span class="legend-left"><span class="legend-dot" style="background:#141414;"></span>Disponible</span>
+                  <strong id="statInStock">0</strong>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-left"><span class="legend-dot" style="background:#FBE84E;"></span>Stock bajo (&le;5)</span>
+                  <strong id="statLowStock">0</strong>
+                </div>
+                <div class="legend-item">
+                  <span class="legend-left"><span class="legend-dot" style="background:#FFFFFF;"></span>Agotado</span>
+                  <strong id="statOutStock">0</strong>
+                </div>
+              </div>
+              <div class="donut-wrap">
+                <svg viewBox="0 0 120 120" width="118" height="118">
+                  <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="14" />
+                  <circle id="donutArcIn" cx="60" cy="60" r="46" fill="none" stroke="#141414" stroke-width="14"
+                    stroke-dasharray="289" stroke-dashoffset="0" stroke-linecap="round" transform="rotate(-90 60 60)" />
+                </svg>
+                <div class="donut-center">
+                  <strong id="dashTotalUnits">0</strong>
+                  <span>Prendas</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- KPI Strip -->
+          <div class="kpi-strip">
+            <div class="kpi-box">
+              <div class="kpi-box-label">Valor del inventario</div>
+              <div class="kpi-box-value" id="dashInventoryValue">$0.00</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-box-label">Alertas stock bajo</div>
+              <div class="kpi-box-value" id="dashLowAlertsCount" style="color: #C95B12;">0</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-box-label">Modelos activos</div>
+              <div class="kpi-box-value" id="dashSkuCount">0</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-box-label">Clientes registrados</div>
+              <div class="kpi-box-value" id="dashClientsCount">0</div>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="quick-actions-grid">
+            <a href="ventas.html" class="quick-action-tile pos-highlight">
+              <span class="quick-action-icon">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+              </span>
+              <span>Nueva Venta (POS)</span>
+            </a>
+            <button class="quick-action-tile" id="dashBtnAddStock">
+              <span class="quick-action-icon">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+              </span>
+              <span>Registrar existencias</span>
+            </button>
+            <button class="quick-action-tile" data-nav="articulos">
+              <span class="quick-action-icon">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23Z"/></svg>
+              </span>
+              <span>Nuevo artículo</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Low Stock Alerts List -->
+        <div class="panel-card" style="margin-top: 16px;">
+          <div class="panel-card-header">
+            <h3 class="panel-card-title">Alertas de stock bajo</h3>
+            <button class="btn btn-sand btn-sm" data-nav="inventario">Ver todo</button>
+          </div>
+          <div id="dashAlertsList" class="stack-list"></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. INVENTARIO ================= -->
+      <section id="view-inventario" class="view-section">
+        <div class="section-heading">
+          <div>
+            <h2>Inventario</h2>
+            <p class="section-subtitle" id="invCountLabel">0 prendas en catálogo</p>
+          </div>
+        </div>
+
+        <!-- 2 Required Action Buttons -->
+        <div class="inventory-actions-bar">
+          <button class="btn btn-yellow" id="btnOpenRestockModal">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            Registrar existencias
+          </button>
+          <button class="btn btn-primary" data-nav="articulos">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            Nuevo artículo
+          </button>
+        </div>
+
+        <!-- Search + Camera Scan -->
+        <div class="search-bar-wrap">
+          <div class="search-input-box">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="invSearchInput" class="search-input" placeholder="Buscar por nombre o código de barras..." />
+          </div>
+          <button class="icon-circle-btn yellow" id="invScanSearchBtn" title="Buscar escaneando código">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
+          </button>
+        </div>
+
+        <!-- Filters -->
+        <div class="filter-pills-row">
+          <button class="filter-pill yellow-active active" data-gender="Todos">Todos</button>
+          <button class="filter-pill yellow-active" data-gender="Masculino">Masculino</button>
+          <button class="filter-pill yellow-active" data-gender="Femenino">Femenino</button>
+
+          <select id="invFilterSize" class="filter-select" aria-label="Filtrar por talla">
+            <option value="">Talla: Todas</option>
+          </select>
+
+          <select id="invFilterColor" class="filter-select" aria-label="Filtrar por color">
+            <option value="">Color: Todos</option>
+          </select>
+
+          <select id="invFilterStock" class="filter-select" aria-label="Filtrar por disponibilidad">
+            <option value="">Stock: Todos</option>
+            <option value="available">Disponible</option>
+            <option value="low">Stock bajo (&le;5)</option>
+            <option value="out">Agotado</option>
+          </select>
+        </div>
+
+        <!-- Product Cards Grid -->
+        <div id="invProductsGrid" class="products-grid"></div>
+      </section>
+
+      <!-- ================= 3. ARTÍCULOS ================= -->
+      <section id="view-articulos" class="view-section">
+        <div class="section-heading">
+          <div>
+            <h2>Nuevo Artículo</h2>
+            <p class="section-subtitle">Registra una prenda en el catálogo e inventario</p>
+          </div>
+        </div>
+
+        <form id="newArticleForm" class="panel-card form-grid">
+          <!-- Barcode + Scanner Button -->
+          <div class="form-group">
+            <label class="form-label" for="artBarcode">Código de barras *</label>
+            <div class="input-with-btn">
+              <input type="text" id="artBarcode" class="form-control" placeholder="Ej: 7501001001066" required />
+              <button type="button" class="btn btn-yellow" id="btnScanArticleBarcode">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
+                Escanear
+              </button>
+            </div>
+          </div>
+
+          <!-- Name -->
+          <div class="form-group">
+            <label class="form-label" for="artName">Nombre de la prenda *</label>
+            <input type="text" id="artName" class="form-control" placeholder="Ej: Pantalón Cargo Relaxed" required />
+          </div>
+
+          <div class="form-grid two-col">
+            <!-- Price -->
+            <div class="form-group">
+              <label class="form-label" for="artPrice">Precio de venta ($) *</label>
+              <input type="number" id="artPrice" class="form-control" step="0.01" min="0.01" placeholder="0.00" required />
+            </div>
+
+            <!-- Initial Qty -->
+            <div class="form-group">
+              <label class="form-label" for="artStock">Cantidad inicial *</label>
+              <input type="number" id="artStock" class="form-control" min="0" step="1" placeholder="10" required />
+            </div>
+          </div>
+
+          <!-- Sizes -->
+          <div class="form-group">
+            <label class="form-label">Talla *</label>
+            <div class="size-pills-group" id="artSizePills">
+              <button type="button" class="size-circle-btn" data-size="XS">XS</button>
+              <button type="button" class="size-circle-btn active" data-size="S">S</button>
+              <button type="button" class="size-circle-btn" data-size="M">M</button>
+              <button type="button" class="size-circle-btn" data-size="L">L</button>
+              <button type="button" class="size-circle-btn" data-size="XL">XL</button>
+              <button type="button" class="size-circle-btn" data-size="XXL">XXL</button>
+            </div>
+            <input type="hidden" id="artSize" value="S" required />
+          </div>
+
+          <div class="form-grid two-col">
+            <!-- Color -->
+            <div class="form-group">
+              <label class="form-label" for="artColor">Color *</label>
+              <input type="text" id="artColor" class="form-control" placeholder="Ej: Negro, Arena, Azul" required />
+            </div>
+
+            <!-- Gender -->
+            <div class="form-group">
+              <label class="form-label">Género *</label>
+              <div class="segmented-control" id="artGenderControl">
+                <button type="button" class="segment-btn active" data-gender="Masculino">Masculino</button>
+                <button type="button" class="segment-btn" data-gender="Femenino">Femenino</button>
+              </div>
+              <input type="hidden" id="artGender" value="Masculino" required />
+            </div>
+          </div>
+
+          <!-- Photo Upload / Camera -->
+          <div class="form-group">
+            <label class="form-label" for="artPhotoInput">Foto de la prenda *</label>
+            <label class="photo-upload-box" for="artPhotoInput">
+              <img id="artPhotoPreview" class="photo-preview-img" alt="Vista previa" style="display:none;" />
+              <div id="artPhotoPlaceholder">
+                <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" style="margin: 0 auto 6px;"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg>
+                <div style="font-weight:700; font-size:0.9rem;">Toca para subir o tomar foto</div>
+                <div style="font-size:0.76rem; color:var(--ink-secondary); margin-top:2px;">Se comprime automáticamente en Base64</div>
+              </div>
+              <input type="file" id="artPhotoInput" accept="image/*" capture="environment" style="display:none;" />
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" style="padding: 15px;">
+            Guardar prenda en Inventario
+          </button>
+        </form>
+      </section>
+
+      <!-- ================= 4. CLIENTES ================= -->
+      <section id="view-clientes" class="view-section">
+        <div class="section-heading">
+          <div>
+            <h2>Clientes</h2>
+            <p class="section-subtitle">Directorio sincronizado automáticamente desde Caja POS</p>
+          </div>
+        </div>
+
+        <div class="search-bar-wrap">
+          <div class="search-input-box">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="clientsSearchInput" class="search-input" placeholder="Buscar por cédula, nombre o apellido..." />
+          </div>
+        </div>
+
+        <div id="clientsList" class="stack-list"></div>
+      </section>
+
+      <!-- ================= 5. VENTAS ================= -->
+      <section id="view-ventas" class="view-section">
+        <div class="section-heading">
+          <div>
+            <h2>Historial de Ventas</h2>
+            <p class="section-subtitle">Transacciones completadas en el Punto de Venta</p>
+          </div>
+          <a href="ventas.html" class="btn btn-yellow btn-sm">Nueva venta</a>
+        </div>
+
+        <div id="salesHistoryList" class="stack-list"></div>
+      </section>
+
+      <!-- ================= 6. PROVEEDORES ================= -->
+      <section id="view-proveedores" class="view-section">
+        <div class="section-heading">
+          <div>
+            <h2>Proveedores</h2>
+            <p class="section-subtitle">Gestiona tus contactos y categorías de suministro</p>
+          </div>
+          <button class="btn btn-primary btn-sm" id="btnNewSupplier">+ Nuevo</button>
+        </div>
+
+        <div id="suppliersList" class="stack-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation (One-handed friendly) -->
+  <nav class="bottom-nav" aria-label="Navegación móvil">
+    <button class="nav-item active" data-view="dashboard">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
+      <span>Inicio</span>
+    </button>
+    <button class="nav-item" data-view="inventario">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
+      <span>Stock</span>
+    </button>
+    <button class="nav-item" data-view="articulos">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      <span>Artículo</span>
+    </button>
+    <button class="nav-item" data-view="clientes">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      <span>Clientes</span>
+    </button>
+    <button class="nav-item" data-view="ventas">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+      <span>Ventas</span>
+    </button>
+    <button class="nav-item" data-view="proveedores">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+      <span>Prov.</span>
+    </button>
+  </nav>
+
+  <!-- ================= MODAL: REGISTRAR EXISTENCIAS ================= -->
+  <div id="restockModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="restockModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="restockModalTitle">Registrar existencias</h3>
+        <button class="icon-circle-btn" data-close-modal="restockModal" aria-label="Cerrar">&times;</button>
+      </div>
+      <form id="restockForm" class="form-grid">
+        <div class="form-group">
+          <label class="form-label" for="restockProductSelect">Selecciona la prenda</label>
+          <div class="input-with-btn">
+            <select id="restockProductSelect" class="form-control" required></select>
+            <button type="button" class="btn btn-yellow" id="btnScanRestock">Escanear</button>
+          </div>
+        </div>
+        <div id="restockCurrentInfo" class="panel-card" style="background: var(--bg-sand); padding: 12px; display:none;"></div>
+        <div class="form-group">
+          <label class="form-label" for="restockQtyInput">Unidades a sumar al stock actual</label>
+          <input type="number" id="restockQtyInput" class="form-control" min="1" step="1" placeholder="Ej: 12" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Sumar al inventario</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: DETALLE DE CLIENTE ================= -->
+  <div id="clientDetailModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="clientDetailName">Cliente</h3>
+          <p class="section-subtitle" id="clientDetailCedula"></p>
+        </div>
+        <button class="icon-circle-btn" data-close-modal="clientDetailModal" aria-label="Cerrar">&times;</button>
+      </div>
+      <div id="clientPurchasesHistory" class="stack-list"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: PROVEEDOR (CREAR / EDITAR) ================= -->
+  <div id="supplierModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="supplierModalTitle">Nuevo proveedor</h3>
+        <button class="icon-circle-btn" data-close-modal="supplierModal" aria-label="Cerrar">&times;</button>
+      </div>
+      <form id="supplierForm" class="form-grid">
+        <input type="hidden" id="supId" />
+        <div class="form-group">
+          <label class="form-label" for="supCompany">Nombre / Empresa *</label>
+          <input type="text" id="supCompany" class="form-control" required />
+        </div>
+        <div class="form-grid two-col">
+          <div class="form-group">
+            <label class="form-label" for="supContact">Contacto *</label>
+            <input type="text" id="supContact" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="supPhone">Teléfono *</label>
+            <input type="tel" id="supPhone" class="form-control" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="supCategory">Categoría de prendas que suministra *</label>
+          <input type="text" id="supCategory" class="form-control" placeholder="Ej: Jeans, Vestidos, Chaquetas" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="supNotes">Notas</label>
+          <textarea id="supNotes" class="form-control" rows="2" placeholder="Días de entrega, condiciones..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Guardar proveedor</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ESCÁNER DE CÓDIGO DE BARRAS ================= -->
+  <div id="scannerModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">Escáner de Código de Barras</h3>
+        <button class="icon-circle-btn" id="btnCloseScanner" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="scanner-frame-wrap">
+        <div id="qr-reader"></div>
+      </div>
+      <p class="scanner-instruction" id="scannerStatusText">Apunta la cámara trasera al código de barras</p>
+      <div class="scanner-controls-bar">
+        <button type="button" class="scanner-shutter-btn" id="btnScannerManualTrigger" title="Confirmar código manual">
+          <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
+        </button>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="scannerManualInput">Respaldo manual (sin cámara)</label>
+        <div class="input-with-btn">
+          <input type="text" id="scannerManualInput" class="form-control" placeholder="Escribe o pega el código (ej. 7501001001011)" />
+          <button type="button" class="btn btn-yellow" id="btnScannerManualSubmit">Usar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="store.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
