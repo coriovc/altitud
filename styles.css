@@ -1,37 +1,35 @@
 /* ==========================================================================
    ALTITUD POS & INVENTORY — Design System (Mobile-First)
-   Palette & Visual Hierarchy inspired by reference UI:
-   - Warm Cream Canvas: #FBF9F5
-   - Soft Sand Surface: #F2EFE9
-   - Crisp White Cards: #FFFFFF
-   - Charcoal Ink: #141414
-   - Signature Yellow: #FBE84E
-   - Coral Alert: #FF944D
-   - Sage Stock Badge: #DDE6CE / #2D4A1E
+   Color Combo:
+   - Deep Teal Ink: #0F2F2F
+   - Electric Cyan Accent: #2EF2E2
+   - Crisp Aqua Canvas: #F4FAFA
+   - Soft Mint Surface: #E6F5F4
+   - Pure White Cards: #FFFFFF
    ========================================================================== */
 
 :root {
-  --bg-canvas: #fbf9f5;
+  --bg-canvas: #f4fafa;
   --bg-surface: #ffffff;
-  --bg-sand: #f2efe9;
-  --bg-sand-hover: #e8e4dc;
+  --bg-sand: #e6f5f4;
+  --bg-sand-hover: #d5ecea;
 
-  --ink-primary: #141414;
-  --ink-secondary: #5c5952;
-  --ink-muted: #938f86;
+  --ink-primary: #0f2f2f;
+  --ink-secondary: #3b5959;
+  --ink-muted: #6c8888;
   --ink-inverse: #ffffff;
 
-  --accent-yellow: #fbe84e;
-  --accent-yellow-dark: #e8d22b;
-  --accent-coral: #ff944d;
-  --accent-coral-soft: #ffe5d3;
-  --accent-sage: #dde6ce;
-  --accent-sage-ink: #274219;
+  --accent-yellow: #2ef2e2;
+  --accent-yellow-dark: #1cd9c9;
+  --accent-coral: #0f2f2f;
+  --accent-coral-soft: #fff0d9;
+  --accent-sage: #d1faf6;
+  --accent-sage-ink: #0f2f2f;
   --accent-danger: #e5484d;
   --accent-danger-soft: #fde8e8;
 
-  --border-subtle: rgba(20, 20, 20, 0.08);
-  --border-strong: rgba(20, 20, 20, 0.16);
+  --border-subtle: rgba(15, 47, 47, 0.09);
+  --border-strong: rgba(15, 47, 47, 0.2);
 
   --radius-sm: 12px;
   --radius-md: 18px;
@@ -206,7 +204,7 @@ a {
 }
 
 .pos-header-cta:hover {
-  background: #292929;
+  background: #174444;
 }
 
 .pos-header-cta:active {
@@ -287,7 +285,7 @@ a {
 }
 
 .btn-primary:hover {
-  background: #2b2b2b;
+  background: #174444;
 }
 
 .btn-yellow {
@@ -350,7 +348,12 @@ a {
 
 .hero-card.coral {
   background: var(--accent-coral);
-  color: var(--ink-primary);
+  color: var(--ink-inverse);
+}
+
+.hero-card.coral .card-action-pill {
+  background: rgba(46, 242, 226, 0.16);
+  color: var(--accent-yellow);
 }
 
 .hero-card.dark {

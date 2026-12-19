@@ -176,7 +176,7 @@
         gender: productData.gender === 'Femenino' ? 'Femenino' : 'Masculino',
         image:
           productData.image ||
-          makeGarmentSvg('#F2EFE9', '#141414', '#FBE84E', String(productData.size || 'PRENDA')),
+          makeGarmentSvg('#E6F5F4', '#0F2F2F', '#2EF2E2', String(productData.size || 'PRENDA')),
         createdAt: new Date().toISOString(),
       };
       products.unshift(newProduct);
