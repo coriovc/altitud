@@ -20,8 +20,8 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           server-dir: ${{ secrets.FTP_REMOTE_DIR || '/' }}
-          protocol: ftps
-          security: loose
+          protocol: ftp
+          timeout: 60000
           exclude: |
             **/.git*
             **/.git*/**
