@@ -1027,46 +1027,166 @@ a {
   flex-shrink: 0;
 }
 
-/* ---------- Bottom Navigation (Mobile One-Handed) ---------- */
-.bottom-nav {
+/* ---------- Bottom Navigation (Floating Pill Dock + '+' Quick Menu) ---------- */
+.bottom-dock-wrap {
   position: fixed;
-  left: 12px;
-  right: 12px;
-  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-  height: var(--nav-height);
+  left: 14px;
+  right: 14px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 95;
+  pointer-events: none;
+}
+
+.bottom-pill-dock {
+  flex: 1;
+  height: 62px;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-pill);
   box-shadow: var(--shadow-float);
   display: flex;
   align-items: center;
-  justify-content: space-around;
-  padding: 6px 8px;
-  z-index: 90;
+  justify-content: space-between;
+  padding: 6px;
+  pointer-events: auto;
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-.nav-item {
+.bottom-dock-wrap.menu-open .bottom-pill-dock {
+  opacity: 0;
+  transform: scale(0.95);
+  pointer-events: none;
+}
+
+.dock-nav-btn {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  padding: 6px 4px;
-  border-radius: var(--radius-md);
+  height: 100%;
+  border-radius: var(--radius-pill);
+  display: grid;
+  place-items: center;
   color: var(--ink-secondary);
-  font-size: 0.68rem;
-  font-weight: 700;
   transition: background-color var(--transition), color var(--transition), transform var(--transition);
 }
 
-.nav-item:active {
+.dock-nav-btn:active {
+  transform: scale(0.9);
+}
+
+.dock-nav-btn.active {
+  background: var(--bg-sand);
+  color: var(--ink-primary);
+}
+
+.dock-fab-btn {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-float);
+  color: var(--ink-primary);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  pointer-events: auto;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color var(--transition), color var(--transition);
+}
+
+.dock-fab-btn:active {
   transform: scale(0.92);
 }
 
-.nav-item.active {
+.dock-fab-btn.open {
+  background: var(--ink-primary);
+  color: var(--accent-yellow);
+}
+
+.dock-fab-btn svg {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dock-fab-btn.open svg {
+  transform: rotate(45deg);
+}
+
+.quick-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 47, 47, 0.22);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 90;
+  transition: opacity 0.22s ease;
+}
+
+.quick-menu-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.quick-menu-popover {
+  position: fixed;
+  left: 14px;
+  right: 88px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 28px;
+  padding: 16px;
+  box-shadow: var(--shadow-modal);
+  z-index: 94;
+  opacity: 0;
+  transform: translateY(18px) scale(0.94);
+  transform-origin: bottom right;
+  pointer-events: none;
+  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.quick-menu-popover.open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.quick-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px 10px;
+}
+
+.quick-menu-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  text-align: center;
+}
+
+.quick-menu-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: var(--bg-sand);
+  color: var(--ink-primary);
+  display: grid;
+  place-items: center;
+  transition: transform var(--transition), background-color var(--transition);
+}
+
+.quick-menu-tile.highlight .quick-menu-icon {
   background: var(--accent-yellow);
   color: var(--ink-primary);
+}
+
+.quick-menu-tile:active .quick-menu-icon {
+  transform: scale(0.92);
 }
 
 /* ---------- Modals & Scanner UI (Reference Image 2) ---------- */
@@ -1382,7 +1502,9 @@ a {
     color: var(--ink-primary);
   }
 
-  .bottom-nav {
+  .bottom-dock-wrap,
+  .quick-menu-popover,
+  .quick-menu-backdrop {
     display: none;
   }
 

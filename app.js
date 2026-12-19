@@ -27,7 +27,7 @@
       sec.classList.toggle('active', sec.id === `view-${viewName}`);
     });
 
-    document.querySelectorAll('.nav-item, .sidebar-nav-btn').forEach((btn) => {
+    document.querySelectorAll('.dock-nav-btn, .sidebar-nav-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.view === viewName);
     });
 
@@ -663,6 +663,59 @@
     document.getElementById('btnCloseScanner').addEventListener('click', () => Scanner.close());
     document.getElementById('btnScannerManualSubmit').addEventListener('click', () => Scanner.submitManual());
     document.getElementById('btnScannerManualTrigger').addEventListener('click', () => Scanner.submitManual());
+
+    // Mobile Floating '+' Quick Menu
+    const fabBtn = document.getElementById('dockFabBtn');
+    const quickMenu = document.getElementById('mobileQuickMenu');
+    const quickBackdrop = document.getElementById('quickMenuBackdrop');
+    const dockWrap = document.querySelector('.bottom-dock-wrap');
+
+    function setQuickMenuOpen(isOpen) {
+      if (!fabBtn || !quickMenu || !quickBackdrop || !dockWrap) return;
+      fabBtn.classList.toggle('open', isOpen);
+      fabBtn.setAttribute('aria-expanded', String(isOpen));
+      quickMenu.classList.toggle('open', isOpen);
+      quickBackdrop.classList.toggle('open', isOpen);
+      dockWrap.classList.toggle('menu-open', isOpen);
+    }
+
+    if (fabBtn) {
+      fabBtn.addEventListener('click', () => {
+        setQuickMenuOpen(!quickMenu.classList.contains('open'));
+      });
+    }
+    if (quickBackdrop) {
+      quickBackdrop.addEventListener('click', () => setQuickMenuOpen(false));
+    }
+
+    document.addEventListener('click', (e) => {
+      const quickNav = e.target.closest('[data-quick-nav]');
+      if (quickNav) {
+        setQuickMenuOpen(false);
+        navigateTo(quickNav.dataset.quickNav);
+      }
+    });
+
+    const quickRestock = document.getElementById('quickMenuRestock');
+    if (quickRestock) {
+      quickRestock.addEventListener('click', () => {
+        setQuickMenuOpen(false);
+        openRestockModal();
+      });
+    }
+
+    const quickScan = document.getElementById('quickMenuScan');
+    if (quickScan) {
+      quickScan.addEventListener('click', () => {
+        setQuickMenuOpen(false);
+        Scanner.open((code) => {
+          navigateTo('inventario');
+          document.getElementById('invSearchInput').value = code;
+          renderInventory();
+          showToast(`Buscando código: ${code}`);
+        });
+      });
+    }
 
     // Refresh from MySQL when returning to tab
     window.addEventListener('focus', async () => {
