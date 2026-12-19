@@ -44,7 +44,8 @@
   --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --nav-height: 76px;
   --sidebar-width: 248px;
-  --transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --transition: 0.28s var(--ease-spring);
 }
 
 /* ---------- Dark Mode Theme (Deep Black + #0F2F2F Main Cards + Gray Secondary + #2EF2E2) ---------- */
@@ -149,6 +150,7 @@ body {
   overscroll-behavior-y: contain;
   touch-action: manipulation;
   padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 16px) + 12px);
+  transition: background-color 0.35s var(--ease-spring), color 0.3s ease;
 }
 
 img {
@@ -304,7 +306,7 @@ a {
 /* ---------- Page Views (SPA) ---------- */
 .view-section {
   display: none;
-  animation: viewFadeIn 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: viewFadeIn 0.34s var(--ease-spring);
 }
 
 .view-section.active {
@@ -314,12 +316,29 @@ a {
 @keyframes viewFadeIn {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px) scale(0.992);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
+}
+
+@keyframes cardReveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.product-card,
+.list-item-card,
+.cart-item-row {
+  animation: cardReveal 0.3s var(--ease-spring) backwards;
 }
 
 .section-heading {
@@ -1402,23 +1421,24 @@ a {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(20, 20, 20, 0.56);
-  backdrop-filter: blur(6px);
-  display: none;
+  background: rgba(10, 14, 14, 0.56);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  display: flex;
   align-items: flex-end;
   justify-content: center;
   padding: 12px;
   z-index: 200;
-  animation: fadeIn 0.2s ease;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.26s var(--ease-spring), visibility 0.26s var(--ease-spring);
 }
 
 .modal-backdrop.open {
-  display: flex;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .modal-sheet {
@@ -1430,18 +1450,14 @@ a {
   border-radius: var(--radius-xl);
   padding: 20px;
   box-shadow: var(--shadow-modal);
-  animation: slideUp 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 0;
+  transform: translateY(22px) scale(0.97);
+  transition: transform 0.34s var(--ease-spring), opacity 0.28s var(--ease-spring), background-color 0.35s ease;
 }
 
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(24px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+.modal-backdrop.open .modal-sheet {
+  opacity: 1;
+  transform: translateY(0) scale(1);
 }
 
 .modal-header {
@@ -1690,6 +1706,25 @@ a {
   flex-direction: column;
   gap: 6px;
   z-index: 60;
+  animation: dropdownReveal 0.22s var(--ease-spring);
+}
+
+@keyframes dropdownReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 .pos-scan-hero {
