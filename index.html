@@ -330,6 +330,12 @@
             </div>
           </div>
 
+          <!-- Description -->
+          <div class="form-group">
+            <label class="form-label" for="artDescription">Descripción de la prenda</label>
+            <textarea id="artDescription" class="form-control" rows="2" placeholder="Ej: Corte oversize en algodón pesado, ideal para clima fresco..."></textarea>
+          </div>
+
           <!-- Photo Upload / Camera -->
           <div class="form-group">
             <label class="form-label" for="artPhotoInput">Foto de la prenda *</label>
@@ -473,6 +479,51 @@
       <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
     </button>
   </nav>
+
+  <!-- ================= MODAL: DETALLE DE ARTÍCULO (ESTILO PASHAYA) ================= -->
+  <div id="productDetailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailProductName">
+    <div class="modal-sheet product-detail-sheet">
+      <div class="detail-hero">
+        <button type="button" class="detail-back-btn" data-close-modal="productDetailModal" aria-label="Volver">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <img id="detailProductImg" src="" alt="" />
+      </div>
+      <div class="detail-body">
+        <div class="detail-badges">
+          <span id="detailGenderBadge" class="gender-tag">Masculino</span>
+          <span id="detailStockBadge" class="stock-badge">Disponible</span>
+        </div>
+
+        <h3 class="detail-title" id="detailProductName">Prenda</h3>
+        <p class="detail-desc" id="detailProductDesc"></p>
+
+        <div class="detail-size-section">
+          <div class="detail-size-header">
+            <span>Existencias por talla</span>
+            <span id="detailProductBarcode" style="font-family: ui-monospace, monospace; font-size:0.76rem; color:var(--ink-muted);"></span>
+          </div>
+          <div id="detailSizeCircles" class="size-pills-group"></div>
+          <div id="detailSelectedSizeStock" class="detail-size-stock-box"></div>
+        </div>
+
+        <div class="detail-footer-row">
+          <div>
+            <div style="font-size:0.76rem; color:var(--ink-secondary); font-weight:600;">Stock total</div>
+            <div id="detailTotalStock" style="font-size:1.1rem; font-weight:800;">0 uds</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:0.76rem; color:var(--ink-secondary); font-weight:600;">Precio</div>
+            <div id="detailProductPrice" style="font-size:1.45rem; font-weight:800; letter-spacing:-0.03em;">$0.00</div>
+          </div>
+        </div>
+
+        <button type="button" id="btnDetailRestock" class="btn btn-primary btn-block" style="padding: 15px;">
+          Registrar existencias
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- ================= MODAL: REGISTRAR EXISTENCIAS ================= -->
   <div id="restockModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="restockModalTitle">

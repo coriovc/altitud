@@ -57,11 +57,15 @@ function ensureSchemaAndSeed(PDO $pdo): void
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     ");
 
-    // Migración automática si la tabla ya existía sin columna `sizes`
+    // Migración automática si la tabla ya existía sin columna `sizes` o `description`
     $colCheck = $pdo->query("SHOW COLUMNS FROM `products` LIKE 'sizes'")->fetch();
     if (!$colCheck) {
         $pdo->exec("ALTER TABLE `products` MODIFY `size` VARCHAR(80) NOT NULL");
         $pdo->exec("ALTER TABLE `products` ADD COLUMN `sizes` TEXT NULL AFTER `size`");
+    }
+    $descCheck = $pdo->query("SHOW COLUMNS FROM `products` LIKE 'description'")->fetch();
+    if (!$descCheck) {
+        $pdo->exec("ALTER TABLE `products` ADD COLUMN `description` TEXT NULL AFTER `gender`");
     }
 
     $pdo->exec("
@@ -161,7 +165,7 @@ try {
     $action = $_GET['action'] ?? '';
 
     if ($action === 'bootstrap') {
-        $products = $pdo->query("SELECT id, barcode, name, price, size, sizes, stock, color, gender, image, created_at AS createdAt FROM products ORDER BY created_at DESC")->fetchAll();
+        $products = $pdo->query("SELECT id, barcode, name, price, size, sizes, stock, color, gender, description, image, created_at AS createdAt FROM products ORDER BY created_at DESC")->fetchAll();
         foreach ($products as &$p) {
             $p = normalizeProductRow($p);
         }
@@ -245,6 +249,7 @@ try {
         $rawSizes = $body['sizes'] ?? null;
         $color = trim((string) ($body['color'] ?? ''));
         $gender = ($body['gender'] ?? 'Masculino') === 'Femenino' ? 'Femenino' : 'Masculino';
+        $description = trim((string) ($body['description'] ?? ''));
         $image = (string) ($body['image'] ?? '');
 
         $sizesMap = [];
@@ -279,8 +284,8 @@ try {
         }
 
         $id = 'prod-' . time() . '-' . bin2hex(random_bytes(2));
-        $stmt = $pdo->prepare("INSERT INTO products (id, barcode, name, price, size, sizes, stock, color, gender, image) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-        $stmt->execute([$id, $barcode, $name, $price, $sizeLabel, $sizesJson, $stock, $color, $gender, $image]);
+        $stmt = $pdo->prepare("INSERT INTO products (id, barcode, name, price, size, sizes, stock, color, gender, description, image) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+        $stmt->execute([$id, $barcode, $name, $price, $sizeLabel, $sizesJson, $stock, $color, $gender, $description, $image]);
 
         jsonResponse([
             'ok' => true,
@@ -294,6 +299,7 @@ try {
                 'stock' => $stock,
                 'color' => $color,
                 'gender' => $gender,
+                'description' => $description,
                 'image' => $image,
                 'createdAt' => date('c'),
             ],

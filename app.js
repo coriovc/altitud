@@ -242,7 +242,7 @@
           )
           .join('');
         return `
-          <article class="product-card ${cardClass}">
+          <article class="product-card ${cardClass}" data-product-id="${escapeHtml(p.id)}">
             <div class="product-card-top">
               <span class="gender-tag">${escapeHtml(p.gender)}</span>
               <span class="size-tag">${sizeEntries.length} ${sizeEntries.length === 1 ? 'talla' : 'tallas'}</span>
@@ -263,6 +263,68 @@
           </article>`;
       })
       .join('');
+  }
+
+  /* ---------- Product Detail Modal ---------- */
+  let activeDetailProductId = '';
+  let activeDetailSize = '';
+
+  function openProductDetailModal(productId) {
+    const prod = Store.findProductById(productId);
+    if (!prod) return;
+
+    activeDetailProductId = prod.id;
+    const sizesMap = getProductSizesMap(prod);
+    const sizeEntries = Object.entries(sizesMap);
+    activeDetailSize = sizeEntries.length > 0 ? sizeEntries[0][0] : 'S';
+
+    document.getElementById('detailProductImg').src = prod.image || '';
+    document.getElementById('detailProductImg').alt = prod.name;
+    document.getElementById('detailGenderBadge').textContent = prod.gender;
+
+    const stockBadge = document.getElementById('detailStockBadge');
+    stockBadge.className = `stock-badge ${prod.stock === 0 ? 'out' : prod.stock <= 5 ? 'low' : ''}`;
+    stockBadge.textContent = prod.stock === 0 ? 'Agotado' : prod.stock <= 5 ? 'Stock bajo' : 'Disponible';
+
+    document.getElementById('detailProductName').textContent = prod.name;
+    document.getElementById('detailProductDesc').textContent =
+      prod.description && prod.description.trim()
+        ? prod.description.trim()
+        : `Prenda ${prod.gender.toLowerCase()} · Color ${prod.color}`;
+
+    document.getElementById('detailProductBarcode').textContent = prod.barcode;
+    document.getElementById('detailTotalStock').textContent = `${prod.stock} uds`;
+    document.getElementById('detailProductPrice').textContent = formatCurrency(prod.price);
+
+    function renderDetailSizes() {
+      const circlesEl = document.getElementById('detailSizeCircles');
+      circlesEl.innerHTML = sizeEntries
+        .map(
+          ([sz]) =>
+            `<button type="button" class="size-circle-btn ${sz === activeDetailSize ? 'active' : ''}" data-detail-size="${escapeHtml(sz)}">${escapeHtml(sz)}</button>`
+        )
+        .join('');
+
+      const qtyForSize = sizesMap[activeDetailSize] ?? 0;
+      const box = document.getElementById('detailSelectedSizeStock');
+      box.innerHTML = `
+        <span>Existencias en talla <strong>${escapeHtml(activeDetailSize)}</strong></span>
+        <span class="stock-badge ${qtyForSize === 0 ? 'out' : qtyForSize <= 5 ? 'low' : ''}">
+          ${qtyForSize === 0 ? 'Agotado' : `${qtyForSize} disponibles`}
+        </span>`;
+    }
+
+    renderDetailSizes();
+
+    const circlesEl = document.getElementById('detailSizeCircles');
+    circlesEl.onclick = (e) => {
+      const btn = e.target.closest('[data-detail-size]');
+      if (!btn) return;
+      activeDetailSize = btn.dataset.detailSize;
+      renderDetailSizes();
+    };
+
+    openModal('productDetailModal');
   }
 
   /* ---------- Restock Modal ---------- */
@@ -423,6 +485,7 @@
       const price = parseFloat(document.getElementById('artPrice').value);
       const color = document.getElementById('artColor').value.trim();
       const gender = document.getElementById('artGender').value;
+      const description = document.getElementById('artDescription').value.trim();
 
       if (Object.keys(selectedSizes).length === 0) {
         showToast('Selecciona al menos una talla', 'error');
@@ -443,6 +506,7 @@
           sizes: { ...selectedSizes },
           color,
           gender,
+          description,
           image: uploadedArticlePhoto,
         });
 
@@ -652,6 +716,9 @@
       const restockTrigger = e.target.closest('[data-restock-id]');
       if (restockTrigger) openRestockModal(restockTrigger.dataset.restockId);
 
+      const productCard = e.target.closest('.product-card[data-product-id]');
+      if (productCard) openProductDetailModal(productCard.dataset.productId);
+
       const clientCard = e.target.closest('[data-client-id]');
       if (clientCard) openClientDetail(clientCard.dataset.clientId);
 
@@ -690,6 +757,13 @@
     document.getElementById('btnOpenRestockModal').addEventListener('click', () => openRestockModal());
     document.getElementById('dashBtnAddStock').addEventListener('click', () => openRestockModal());
     document.getElementById('restockProductSelect').addEventListener('change', updateRestockInfoPreview);
+
+    document.getElementById('btnDetailRestock').addEventListener('click', () => {
+      closeModal('productDetailModal');
+      openRestockModal(activeDetailProductId);
+      const sizeSelect = document.getElementById('restockSizeSelect');
+      if (sizeSelect && activeDetailSize) sizeSelect.value = activeDetailSize;
+    });
 
     document.getElementById('btnScanRestock').addEventListener('click', () => {
       Scanner.open((code) => {

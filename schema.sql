@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS `products` (
   `stock` INT NOT NULL DEFAULT 0,
   `color` VARCHAR(80) NOT NULL,
   `gender` ENUM('Masculino', 'Femenino') NOT NULL DEFAULT 'Masculino',
+  `description` TEXT NULL,
   `image` MEDIUMTEXT NULL,
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX `idx_products_name` (`name`),
