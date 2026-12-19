@@ -28,11 +28,16 @@
 
   /* ---------- Catalog Search ---------- */
   function renderCatalogResults() {
-    const products = Store.getProducts();
+    const container = document.getElementById('posCatalogResults');
     const q = (document.getElementById('posSearchInput').value || '').trim().toLowerCase();
 
+    if (!q) {
+      container.innerHTML = '';
+      return;
+    }
+
+    const products = Store.getProducts();
     const filtered = products.filter((p) => {
-      if (!q) return true;
       return (
         p.name.toLowerCase().includes(q) ||
         p.barcode.toLowerCase().includes(q) ||
@@ -41,7 +46,6 @@
       );
     });
 
-    const container = document.getElementById('posCatalogResults');
     if (filtered.length === 0) {
       container.innerHTML = `<div class="empty-state"><p>No hay prendas que coincidan.</p></div>`;
       return;
