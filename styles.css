@@ -1196,15 +1196,15 @@ a {
 .bottom-pill-dock {
   flex: 1;
   height: 62px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.68), rgba(230, 245, 244, 0.52));
-  -webkit-backdrop-filter: blur(24px) saturate(185%);
-  backdrop-filter: blur(24px) saturate(185%);
-  border: 1px solid rgba(255, 255, 255, 0.65);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(246, 246, 246, 0.56));
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
   border-radius: var(--radius-pill);
   box-shadow:
-    0 12px 32px rgba(15, 47, 47, 0.14),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.85),
-    inset 0 -2px 6px rgba(46, 242, 226, 0.16);
+    0 12px 32px rgba(0, 0, 0, 0.12),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.9),
+    inset 0 -1px 4px rgba(0, 0, 0, 0.05);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1214,12 +1214,12 @@ a {
 }
 
 [data-theme='dark'] .bottom-pill-dock {
-  background: linear-gradient(135deg, rgba(15, 47, 47, 0.68), rgba(10, 22, 22, 0.62));
-  border-color: rgba(46, 242, 226, 0.26);
+  background: linear-gradient(135deg, rgba(32, 34, 36, 0.72), rgba(16, 17, 18, 0.66));
+  border-color: rgba(255, 255, 255, 0.14);
   box-shadow:
-    0 14px 36px rgba(0, 0, 0, 0.65),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.22),
-    inset 0 -2px 8px rgba(46, 242, 226, 0.14);
+    0 14px 36px rgba(0, 0, 0, 0.7),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.16),
+    inset 0 -1px 4px rgba(0, 0, 0, 0.35);
 }
 
 .bottom-dock-wrap.menu-open .bottom-pill-dock {
@@ -1244,36 +1244,36 @@ a {
 }
 
 .dock-nav-btn.active {
-  background: linear-gradient(160deg, rgba(46, 242, 226, 0.42), rgba(46, 242, 226, 0.18));
-  color: var(--ink-primary);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.9), rgba(235, 235, 235, 0.65));
+  color: #141414;
   box-shadow:
-    0 4px 14px rgba(46, 242, 226, 0.24),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.85),
-    inset 0 -1px 3px rgba(15, 47, 47, 0.12);
+    0 4px 12px rgba(0, 0, 0, 0.08),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -1px 3px rgba(0, 0, 0, 0.06);
 }
 
 [data-theme='dark'] .dock-nav-btn.active {
-  background: linear-gradient(160deg, rgba(46, 242, 226, 0.28), rgba(15, 47, 47, 0.55));
-  color: var(--accent-yellow);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.07));
+  color: #ffffff;
   box-shadow:
-    0 4px 16px rgba(46, 242, 226, 0.22),
-    inset 0 1px 1px rgba(255, 255, 255, 0.28),
-    inset 0 -1px 4px rgba(46, 242, 226, 0.2);
+    0 4px 14px rgba(0, 0, 0, 0.4),
+    inset 0 1px 1px rgba(255, 255, 255, 0.22),
+    inset 0 -1px 3px rgba(0, 0, 0, 0.25);
 }
 
 .dock-fab-btn {
   width: 62px;
   height: 62px;
   border-radius: 50%;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(46, 242, 226, 0.22));
-  -webkit-backdrop-filter: blur(24px) saturate(185%);
-  backdrop-filter: blur(24px) saturate(185%);
-  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(242, 242, 242, 0.58));
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
   box-shadow:
-    0 12px 32px rgba(15, 47, 47, 0.16),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.9),
-    inset 0 -2px 6px rgba(46, 242, 226, 0.2);
-  color: var(--ink-primary);
+    0 12px 32px rgba(0, 0, 0, 0.14),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -1px 4px rgba(0, 0, 0, 0.05);
+  color: #141414;
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -1282,13 +1282,13 @@ a {
 }
 
 [data-theme='dark'] .dock-fab-btn {
-  background: linear-gradient(135deg, rgba(15, 47, 47, 0.75), rgba(46, 242, 226, 0.18));
-  border-color: rgba(46, 242, 226, 0.34);
-  color: var(--accent-yellow);
+  background: linear-gradient(135deg, rgba(34, 36, 38, 0.78), rgba(18, 19, 20, 0.7));
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
   box-shadow:
-    0 14px 36px rgba(0, 0, 0, 0.65),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.24),
-    inset 0 -2px 8px rgba(46, 242, 226, 0.18);
+    0 14px 36px rgba(0, 0, 0, 0.7),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.18),
+    inset 0 -1px 4px rgba(0, 0, 0, 0.35);
 }
 
 .dock-fab-btn:active {
@@ -1329,15 +1329,15 @@ a {
   left: 12px;
   right: 82px;
   bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(230, 245, 244, 0.68));
-  -webkit-backdrop-filter: blur(26px) saturate(185%);
-  backdrop-filter: blur(26px) saturate(185%);
-  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.82), rgba(244, 244, 244, 0.72));
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
   border-radius: 26px;
   padding: 14px 10px;
   box-shadow:
-    0 20px 50px rgba(15, 47, 47, 0.2),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.85);
+    0 20px 50px rgba(0, 0, 0, 0.16),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.9);
   z-index: 94;
   opacity: 0;
   transform: translateY(18px) scale(0.94);
@@ -1347,11 +1347,11 @@ a {
 }
 
 [data-theme='dark'] .quick-menu-popover {
-  background: linear-gradient(145deg, rgba(15, 47, 47, 0.8), rgba(10, 20, 20, 0.76));
-  border-color: rgba(46, 242, 226, 0.28);
+  background: linear-gradient(145deg, rgba(30, 32, 34, 0.84), rgba(14, 15, 16, 0.8));
+  border-color: rgba(255, 255, 255, 0.14);
   box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.75),
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.2);
+    0 24px 60px rgba(0, 0, 0, 0.8),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.16);
 }
 
 .quick-menu-popover.open {
